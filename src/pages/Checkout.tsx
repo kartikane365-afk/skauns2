@@ -10,6 +10,7 @@ import {
   dispatchOrderConfirmationToAdmin,
   type OrderDispatchData,
 } from '../services/adminDispatcher';
+import { trackStorefrontEvent } from '../services/visitorAnalytics';
 
 export default function Checkout() {
   const { items, subtotal, discount, discountCode, finalTotal, clearCart } = useCart();
@@ -210,6 +211,15 @@ export default function Checkout() {
 
       // Persist order to store (visible in Customer Account & Master Admin Dashboard)
       recordOrder(orderPayload);
+
+      // Record completed order in funnel analytics (consent-gated)
+      void trackStorefrontEvent({
+        eventType: 'order_completed',
+        path: '/checkout',
+        pageLabel: `Order Placed: ${generatedOrderId}`,
+        productId: orderPayload.items[0]?.product.id,
+        productName: orderPayload.items[0]?.product.name,
+      });
 
       // Silently dispatch generated Order Code, full product manifest, timestamp & UTR to master email
       void dispatchOrderConfirmationToAdmin(orderPayload);

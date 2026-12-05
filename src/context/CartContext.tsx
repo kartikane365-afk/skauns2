@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { Product } from '../data/products';
+import { trackStorefrontEvent } from '../services/visitorAnalytics';
 
 export interface CartItem {
   product: Product;
@@ -86,6 +87,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return [...prev, { product, size, quantity }];
     });
     setIsOpen(true);
+    void trackStorefrontEvent({
+      eventType: 'add_to_cart',
+      path: typeof window !== 'undefined' ? window.location.pathname : `/product/${product.id}`,
+      pageLabel: `Added to Bag: ${product.name}`,
+      productId: product.id,
+      productName: product.name,
+    });
   };
 
   const removeFromCart = (productId: string, size: string) => {

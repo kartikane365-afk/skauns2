@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { playTactileClick } from '../utils/audio';
+import { requestOpenCookieBanner } from '../services/visitorAnalytics';
 
 export default function Footer() {
   const { products, categories } = useStore();
@@ -179,6 +180,17 @@ export default function Footer() {
             <Link to="/refund-policy" className="hover:text-black transition-colors duration-300">Refund Policy</Link>
             <span aria-hidden="true">·</span>
             <Link to="/shipping-policy" className="hover:text-black transition-colors duration-300">Shipping</Link>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => {
+                playTactileClick();
+                requestOpenCookieBanner();
+              }}
+              className="hover:text-black transition-colors duration-300 uppercase tracking-[0.2em] cursor-pointer"
+            >
+              Cookies
+            </button>
           </div>
         </div>
       </div>

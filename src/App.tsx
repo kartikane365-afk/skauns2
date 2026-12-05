@@ -2,6 +2,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { AnalyticsTracker } from './components/AnalyticsTracker';
 import { CartProvider } from './context/CartContext';
 import { StoreProvider } from './context/StoreContext';
 import { AuthProvider } from './context/AuthContext';
@@ -30,6 +32,7 @@ function App() {
           <CartProvider>
             <NavThemeProvider>
               <div className="min-h-screen bg-white text-dark selection:bg-black selection:text-white">
+                <AnalyticsTracker />
                 <Navbar />
                 <CartDrawer />
                 <Routes>
@@ -52,6 +55,7 @@ function App() {
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 <Footer />
+                <CookieConsentBanner />
               </div>
             </NavThemeProvider>
           </CartProvider>

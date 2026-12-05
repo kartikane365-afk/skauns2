@@ -123,6 +123,27 @@ rules_version = '2';
 //      - isoTimestamp: string (required, immutable, ISO-8601 string <= 40 chars)
 //      - status: string (required, 'Pending Verification' | 'Verified & Dispatched' | 'Delivered' | 'Cancelled')
 //
+// 7. Collection: store_analytics_events (CONTAINS VISITOR IP & TELEMETRY — strictly Admin-only read)
+//    Document ID: {eventId} (matches field `id`, alphanumeric/underscore/hyphen)
+//    Access: Validated append-only public `create` (after visitor cookie opt-in);
+//            Master Admin-only `read` and `delete`; `update` strictly denied.
+//    Fields:
+//      - id: string (required, immutable, 1..80 chars, == eventId)
+//      - visitorId: string (required, 1..64 chars)
+//      - sessionId: string (required, 1..64 chars)
+//      - eventType: string (required, 'page_view' | 'product_view' | 'add_to_cart' | 'checkout_reached' | 'order_completed')
+//      - path: string (required, 1..240 chars, relative path starting with '/')
+//      - pageLabel: string (required, 1..160 chars)
+//      - productId: string (optional, 1..120 chars)
+//      - productName: string (optional, 1..160 chars)
+//      - ip: string (required, 1..64 chars)
+//      - city: string (required, 0..80 chars)
+//      - region: string (required, 0..80 chars)
+//      - country: string (required, 0..80 chars)
+//      - device: string (required, 'mobile' | 'tablet' | 'desktop')
+//      - referrer: string (required, 0..200 chars)
+//      - createdAt: string (required, ISO-8601 date string)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -453,6 +474,38 @@ service cloud.firestore {
              data.status in ['Pending Verification', 'Verified & Dispatched', 'Delivered', 'Cancelled'];
     }
 
+    function isValidAnalyticsEvent(data, eventId) {
+      return hasOnlyAllowedFields([
+               'id', 'visitorId', 'sessionId', 'eventType', 'path', 'pageLabel',
+               'productId', 'productName', 'ip', 'city', 'region', 'country',
+               'device', 'referrer', 'createdAt'
+             ]) &&
+             hasRequiredFields([
+               'id', 'visitorId', 'sessionId', 'eventType', 'path', 'pageLabel',
+               'ip', 'city', 'region', 'country', 'device', 'referrer', 'createdAt'
+             ]) &&
+             eventId.matches("^[a-zA-Z0-9_-]{1,80}$") &&
+             isValidString(data.id, 1, 80) &&
+             data.id == eventId &&
+             isValidString(data.visitorId, 1, 64) &&
+             data.visitorId.matches("^[a-zA-Z0-9_-]{1,64}$") &&
+             isValidString(data.sessionId, 1, 64) &&
+             data.sessionId.matches("^[a-zA-Z0-9_-]{1,64}$") &&
+             data.eventType in ['page_view', 'product_view', 'add_to_cart', 'checkout_reached', 'order_completed'] &&
+             isValidString(data.path, 1, 240) &&
+             data.path.matches("^/.*") &&
+             isValidString(data.pageLabel, 1, 160) &&
+             (!('productId' in data) || isValidString(data.productId, 1, 120)) &&
+             (!('productName' in data) || isValidString(data.productName, 1, 160)) &&
+             isValidString(data.ip, 1, 64) &&
+             isValidString(data.city, 0, 80) &&
+             isValidString(data.region, 0, 80) &&
+             isValidString(data.country, 0, 80) &&
+             data.device in ['mobile', 'tablet', 'desktop'] &&
+             isValidString(data.referrer, 0, 200) &&
+             isValidDateString(data.createdAt);
+    }
+
     // ===============================================================
     // Public Storefront Catalog Rules (Public Read, Admin Write Only)
     // ===============================================================
@@ -574,6 +627,22 @@ service cloud.firestore {
 
       // Customers cannot delete orders; only Master Admin can delete
       allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Visitor Analytics Rules (/store_analytics_events/{eventId})
+    // Strictly Admin-Only Read/Delete; Validated Append-Only Create
+    // ===============================================================
+
+    match /store_analytics_events/{eventId} {
+      // Only Master Admin can inspect or purge visitor traffic logs & IP telemetry
+      allow read, delete: if isAdmin();
+
+      // Storefront visitors (after cookie opt-in) can append validated telemetry events only
+      allow create: if isValidAnalyticsEvent(request.resource.data, eventId);
+
+      // Analytics events are immutable once recorded
+      allow update: if false;
     }
 
     // ===============================================================

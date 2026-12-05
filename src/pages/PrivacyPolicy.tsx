@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { requestOpenCookieBanner } from '../services/visitorAnalytics';
 
 export default function PrivacyPolicy() {
   return (
@@ -165,18 +166,30 @@ export default function PrivacyPolicy() {
           {/* Section 6 */}
           <section className="border-t border-black/10 pt-8">
             <span className="text-[10px] uppercase tracking-[0.3em] text-dark/40 block mb-1">
-              Section 06 // Cookies & Telemetry
+              Section 06 // Cookies, Consent &amp; Analytics
             </span>
             <h2 className="font-syne font-black text-xl sm:text-2xl uppercase tracking-tight text-dark mb-4">
-              6. Cookies & Session Storage
+              6. Cookies, Session Storage &amp; Storefront Analytics
             </h2>
             <div className="space-y-3">
               <p>
-                Our platform utilizes essential functional cookies and local storage to remember your bag contents, active promo ciphers, visual theme preferences, and fit advisor session inputs.
+                Our platform utilizes essential functional cookies and local storage to remember your bag contents, active promo ciphers, signed-in member session, and fit advisor inputs. These essential items are always required for core checkout functionality.
               </p>
               <p>
-                You may disable non-essential cookies via your browser settings; however, disabling essential local storage may impair the bag allocation and checkout sequence.
+                <strong>Opt-In Storefront Analytics:</strong> Only if you click <em>&ldquo;Accept All&rdquo;</em> on our cookie consent bar, SKAUNS logs first-party visit insights—including pages and products viewed, bag/checkout funnel progression, device category, referring site, approximate city/country, and IP address—solely so the SKAUNS store administrator can measure drop interest and improve site performance. This data is strictly restricted to the store administrator and is never sold or shared with third-party ad brokers.
               </p>
+              <p>
+                If you select <em>&ldquo;Essential Only&rdquo;</em>, no analytics or IP/location events are collected. You can update your preference at any time below:
+              </p>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => requestOpenCookieBanner()}
+                  className="bg-black text-white hover:bg-black/85 font-mono text-[11px] uppercase tracking-[0.22em] font-bold px-5 py-3 transition-colors cursor-pointer"
+                >
+                  Manage Cookie Preferences →
+                </button>
+              </div>
             </div>
           </section>
 

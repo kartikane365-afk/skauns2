@@ -13,9 +13,10 @@ import { uploadCatalogImage } from '../utils/storeDb';
 import { AdminTrendingPanel } from '../components/AdminTrendingPanel';
 import { AdminSectionLeadManager } from '../components/AdminSectionLeadManager';
 import { AdminConfirmDialog, type ConfirmDialogRequest } from '../components/AdminConfirmDialog';
+import { AdminAnalyticsPanel } from '../components/AdminAnalyticsPanel';
 import { applySectionOrdersToCatalog } from '../utils/sectionOrderHelper';
 
-type AdminTab = 'products' | 'categories' | 'banners' | 'hero' | 'trending' | 'orders';
+type AdminTab = 'products' | 'categories' | 'banners' | 'hero' | 'trending' | 'orders' | 'analytics';
 
 export default function Admin() {
   const { user, isAdmin, isCloudAuth, isFirebaseUserLoggedIn, authLoading, logout, changePassword } = useAuth();
@@ -635,12 +636,13 @@ export default function Admin() {
               ['hero', '04 // Main Landing Images'],
               ['trending', '05 // Trending & Sequence'],
               ['orders', '06 // Orders, Codes & Settings'],
+              ['analytics', '07 // Traffic & Funnel'],
             ] as [AdminTab, string][]
           ).map(([key, label]) => (
             <button
               key={key}
               onClick={() => setActiveTab(key)}
-              className={`px-4 py-2.5 uppercase tracking-wider font-bold border transition-colors ${
+              className={`px-4 py-2.5 uppercase tracking-wider font-bold border transition-colors cursor-pointer ${
                 activeTab === key
                   ? 'bg-black text-white border-black'
                   : 'bg-white text-dark/70 border-black/15 hover:border-black hover:text-black'
@@ -1967,6 +1969,16 @@ export default function Admin() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* TAB 07: VISITOR TRAFFIC, IP & PAYMENT FUNNEL (ADMIN ONLY)   */}
+        {/* ═══════════════════════════════════════════════════════════ */}
+        {activeTab === 'analytics' && (
+          <AdminAnalyticsPanel
+            onToast={showToast}
+            onRequestConfirm={(req) => setPendingConfirm(req)}
+          />
         )}
       </div>
 
