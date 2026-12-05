@@ -72,6 +72,22 @@ rules_version = '2';
 //      - label: string (required, 0..80 chars)
 //      - orderIndex: int | float (optional, 0..100000)
 //
+// 4b. Collection: store_trending
+//    Document ID: {configId} (e.g., 'featured')
+//    Access: Public read (storefront catalog); Master Admin write/delete
+//    Fields:
+//      - id: string (required, immutable, 1..60 chars, == configId)
+//      - productIds: list<string> (required, 0..100 items)
+//      - updatedAt: string (optional, 0..60 chars)
+//
+// 4c. Collection: store_section_orders
+//    Document ID: {categoryId} (matches CategoryConfig id, e.g. 'Tees', 'Waffles', 'Hoodies')
+//    Access: Public read (storefront catalog); Master Admin write/delete
+//    Fields:
+//      - id: string (required, immutable, 1..80 chars, == categoryId)
+//      - productIds: list<string> (required, 0..200 items)
+//      - updatedAt: string (optional, 0..60 chars)
+//
 // 5. Collection: users (CONTAINS PII — strictly restricted)
 //    Document ID: {userId} (Firebase Auth UID)
 //    Access: Owner or Master Admin read; Owner create ('customer') / update ('fullName', 'phone' only); Master Admin full write/delete
@@ -324,6 +340,28 @@ service cloud.firestore {
              isValidOptionalOrderIndex(data);
     }
 
+    function isValidTrendingConfig(data, configId) {
+      return hasOnlyAllowedFields(['id', 'productIds', 'updatedAt']) &&
+             hasRequiredFields(['id', 'productIds']) &&
+             isValidString(data.id, 1, 60) &&
+             data.id == configId &&
+             data.productIds is list &&
+             data.productIds.size() <= 100 &&
+             (data.productIds.size() == 0 || isValidString(data.productIds[0], 1, 120)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 0, 60));
+    }
+
+    function isValidSectionOrderConfig(data, categoryId) {
+      return hasOnlyAllowedFields(['id', 'productIds', 'updatedAt']) &&
+             hasRequiredFields(['id', 'productIds']) &&
+             isValidString(data.id, 1, 80) &&
+             data.id == categoryId &&
+             data.productIds is list &&
+             data.productIds.size() <= 200 &&
+             (data.productIds.size() == 0 || isValidString(data.productIds[0], 1, 120)) &&
+             (!('updatedAt' in data) || isValidString(data.updatedAt, 0, 60));
+    }
+
     function isValidUser(data, userId) {
       return hasOnlyAllowedFields(['id', 'fullName', 'email', 'phone', 'role', 'createdAt']) &&
              hasRequiredFields(['fullName', 'email', 'phone', 'role', 'createdAt']) &&
@@ -451,6 +489,24 @@ service cloud.firestore {
       allow create: if isAdmin() && isValidHeroSlide(request.resource.data, slideId);
       allow update: if isAdmin() &&
                        isValidHeroSlide(request.resource.data, slideId) &&
+                       areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    match /store_trending/{configId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidTrendingConfig(request.resource.data, configId);
+      allow update: if isAdmin() &&
+                       isValidTrendingConfig(request.resource.data, configId) &&
+                       areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    match /store_section_orders/{categoryId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidSectionOrderConfig(request.resource.data, categoryId);
+      allow update: if isAdmin() &&
+                       isValidSectionOrderConfig(request.resource.data, categoryId) &&
                        areImmutableFieldsUnchanged(['id']);
       allow delete: if isAdmin();
     }

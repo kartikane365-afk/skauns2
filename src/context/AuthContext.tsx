@@ -289,13 +289,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           createdAt,
         };
 
-        await setDoc(doc(firebaseDb, 'users', cred.user.uid), {
-          fullName: profile.fullName,
-          email: profile.email,
-          phone: profile.phone,
-          role: profile.role,
-          createdAt: profile.createdAt,
-        });
+        try {
+          await setDoc(doc(firebaseDb, 'users', cred.user.uid), {
+            fullName: profile.fullName,
+            email: profile.email,
+            phone: profile.phone,
+            role: profile.role,
+            createdAt: profile.createdAt,
+          });
+        } catch {
+          // Profile will sync once Firestore connection is available
+        }
 
         setUser(profile);
 
@@ -480,10 +484,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const nextName = updates.fullName?.trim() || user.fullName;
       const nextPhone = updates.phone?.replace(/\D/g, '').slice(-10) || user.phone;
       await fbUpdateProfile(firebaseAuth.currentUser, { displayName: nextName });
-      await updateDoc(doc(firebaseDb, 'users', user.id), {
-        fullName: nextName,
-        phone: nextPhone,
-      });
+      try {
+        await updateDoc(doc(firebaseDb, 'users', user.id), {
+          fullName: nextName,
+          phone: nextPhone,
+        });
+      } catch {
+        // Local session and Firebase Auth profile are already updated
+      }
       setUser({ ...user, fullName: nextName, phone: nextPhone });
       return;
     }

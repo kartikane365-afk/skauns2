@@ -1,6 +1,13 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  memoryLocalCache,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 import { directFirebaseConfig } from './firebaseConfig';
 
@@ -20,6 +27,32 @@ export const isFirebaseConfigured = Boolean(
     firebaseConfig.appId
 );
 
+function createResilientFirestore(firebaseApp: FirebaseApp): Firestore {
+  const transportOptions = {
+    experimentalForceLongPolling: true,
+    experimentalLongPollingOptions: { timeoutSeconds: 20 },
+    ignoreUndefinedProperties: true,
+  };
+
+  try {
+    return initializeFirestore(firebaseApp, {
+      ...transportOptions,
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
+  } catch {
+    try {
+      return initializeFirestore(firebaseApp, {
+        ...transportOptions,
+        localCache: memoryLocalCache(),
+      });
+    } catch {
+      return getFirestore(firebaseApp);
+    }
+  }
+}
+
 let app: FirebaseApp | null = null;
 let firebaseAuth: Auth | null = null;
 let firebaseDb: Firestore | null = null;
@@ -28,7 +61,7 @@ let firebaseStorage: FirebaseStorage | null = null;
 if (isFirebaseConfigured) {
   app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
   firebaseAuth = getAuth(app);
-  firebaseDb = getFirestore(app);
+  firebaseDb = createResilientFirestore(app);
   try {
     firebaseStorage = getStorage(app);
   } catch (err) {

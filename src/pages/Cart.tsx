@@ -38,26 +38,26 @@ export default function Cart() {
   const suggestedProducts = products.filter((p) => !cartProductIds.has(p.id)).slice(0, 3);
 
   return (
-    <div className="bg-white text-dark min-h-screen pt-28 sm:pt-36 pb-24">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10">
+    <div className="bg-white text-dark min-h-screen pt-20 sm:pt-32 pb-20 sm:pb-24 overflow-x-clip">
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-10">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/40 mb-6">
+        <div className="flex items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/45 mb-5 sm:mb-6">
           <Link to="/" className="hover:text-black">Home</Link>
           <span>/</span>
           <span className="text-black font-bold">Syndicate Bag</span>
         </div>
 
         {/* Page Title */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-black/[0.08] mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 pb-6 border-b border-black/[0.08] mb-8 sm:mb-10">
           <div>
             <h1 className="font-syne font-black text-3xl sm:text-5xl uppercase tracking-tighter text-dark">
               Bag // Allocation
             </h1>
-            <p className="font-mono text-xs sm:text-sm text-dark/40 mt-1">
+            <p className="font-mono text-xs sm:text-sm text-dark/50 mt-1">
               Review your reserved silhouette units before dispatch lock.
             </p>
           </div>
-          <span className="font-mono text-xs uppercase tracking-widest text-dark/50">
+          <span className="font-mono text-xs uppercase tracking-widest text-dark/55 tabular-nums">
             {items.reduce((sum, it) => sum + it.quantity, 0)} Total Units
           </span>
         </div>
@@ -83,15 +83,15 @@ export default function Cart() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             {/* Left: Items list */}
-            <div className="lg:col-span-8 space-y-6">
+            <div className="lg:col-span-8 min-w-0 space-y-6">
               {/* Shipping notice */}
               <div className="bg-[#f7f7f5] border border-black/10 p-4">
-                <div className="flex justify-between items-center text-xs font-mono uppercase tracking-wider mb-2">
+                <div className="flex flex-wrap justify-between items-center gap-2 text-xs font-mono uppercase tracking-wider mb-2">
                   <span className="font-bold text-dark flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-                    ✦ Complimentary Priority Air Delivery Unlocked (All Orders)
+                    <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+                    ✦ Complimentary Priority Air Delivery Unlocked
                   </span>
-                  <span className="text-emerald-700 font-bold">₹0 FREE</span>
+                  <span className="text-emerald-700 font-bold shrink-0">₹0 FREE</span>
                 </div>
                 <div className="w-full bg-black/10 h-1.5 rounded-full overflow-hidden">
                   <div className="bg-emerald-600 h-full w-full" />
@@ -103,9 +103,9 @@ export default function Cart() {
                 {items.map((item) => (
                   <div
                     key={`${item.product.id}-${item.size}`}
-                    className="p-5 sm:p-6 flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between bg-white hover:bg-[#fafafa] transition-colors"
+                    className="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 sm:gap-5 items-start sm:items-center justify-between bg-white hover:bg-[#fafafa] transition-colors"
                   >
-                    <div className="flex gap-4 sm:gap-6 items-center">
+                    <div className="flex gap-4 sm:gap-6 items-center w-full sm:w-auto min-w-0">
                       <Link
                         to={`/product/${item.product.id}`}
                         className="w-20 h-24 sm:w-24 sm:h-28 bg-[#f5f5f3] border border-black/10 flex-shrink-0 relative overflow-hidden flex items-center justify-center"
@@ -120,8 +120,8 @@ export default function Cart() {
                         </span>
                       </Link>
 
-                      <div>
-                        <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-dark/40">
+                      <div className="min-w-0">
+                        <span className="font-mono text-[9px] uppercase tracking-[0.22em] text-dark/45">
                           {item.product.category} // {item.product.color}
                         </span>
                         <Link
@@ -130,41 +130,44 @@ export default function Cart() {
                         >
                           {item.product.name}
                         </Link>
-                        <p className="font-mono text-xs text-dark/60 mt-1">
+                        <p className="font-mono text-xs text-dark/60 mt-1 tabular-nums">
                           Unit Price: <span className="font-bold text-dark">{formatPrice(item.product.price)}</span>
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-black/5">
+                    <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-black/5">
                       {/* Quantity Stepper */}
                       <div className="inline-flex items-center border border-black/15 bg-white font-mono text-xs">
                         <button
+                          type="button"
                           onClick={() => updateQuantity(item.product.id, item.size, item.quantity - 1)}
-                          className="w-8 h-8 flex items-center justify-center text-dark/60 hover:text-dark hover:bg-black/5 transition-colors cursor-pointer"
-                          aria-label="Decrease quantity"
+                          className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-dark/65 hover:text-dark hover:bg-black/5 transition-colors cursor-pointer"
+                          aria-label={`Decrease quantity of ${item.product.name}`}
                         >
                           −
                         </button>
-                        <span className="w-10 text-center font-bold text-xs border-x border-black/15">
+                        <span className="w-10 text-center font-bold text-xs border-x border-black/15 tabular-nums">
                           {item.quantity}
                         </span>
                         <button
+                          type="button"
                           onClick={() => updateQuantity(item.product.id, item.size, item.quantity + 1)}
-                          className="w-8 h-8 flex items-center justify-center text-dark/60 hover:text-dark hover:bg-black/5 transition-colors cursor-pointer"
-                          aria-label="Increase quantity"
+                          className="w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-dark/65 hover:text-dark hover:bg-black/5 transition-colors cursor-pointer"
+                          aria-label={`Increase quantity of ${item.product.name}`}
                         >
                           +
                         </button>
                       </div>
 
-                      <div className="text-right min-w-[90px]">
+                      <div className="text-right min-w-[90px] tabular-nums">
                         <p className="font-mono font-black text-base text-dark">
                           {formatPrice(item.product.price * item.quantity)}
                         </p>
                         <button
+                          type="button"
                           onClick={() => removeFromCart(item.product.id, item.size)}
-                          className="font-mono text-[10px] text-dark/40 hover:text-red-600 uppercase tracking-widest mt-1 transition-colors cursor-pointer"
+                          className="font-mono text-[10px] text-dark/45 hover:text-red-600 uppercase tracking-widest mt-1 min-h-[28px] transition-colors cursor-pointer"
                         >
                           Remove [✕]
                         </button>
@@ -192,8 +195,8 @@ export default function Cart() {
             </div>
 
             {/* Right: Order Summary */}
-            <div className="lg:col-span-4">
-              <div className="bg-[#fafafa] border border-black/15 p-6 sm:p-7 sticky top-32">
+            <div className="lg:col-span-4 min-w-0">
+              <div className="bg-[#fafafa] border border-black/15 p-5 sm:p-7 lg:sticky lg:top-28">
                 <h2 className="font-syne font-black text-lg uppercase tracking-tight text-dark pb-4 border-b border-black/10 mb-5">
                   Allocation Summary
                 </h2>
@@ -204,11 +207,12 @@ export default function Cart() {
                     // Syndicate Privilege Code
                   </p>
                   {discountCode ? (
-                    <div className="flex items-center justify-between bg-black/5 border border-black/10 px-3 py-2 text-xs font-mono">
-                      <span className="font-bold text-dark">{discountCode} (-{formatPrice(discount)})</span>
+                    <div className="flex items-center justify-between gap-2 bg-black/5 border border-black/10 px-3 py-2 text-xs font-mono">
+                      <span className="font-bold text-dark truncate">{discountCode} (-{formatPrice(discount)})</span>
                       <button
+                        type="button"
                         onClick={removePromoCode}
-                        className="text-dark/40 hover:text-black uppercase text-[10px] font-bold cursor-pointer"
+                        className="text-dark/50 hover:text-black uppercase text-[10px] font-bold cursor-pointer shrink-0"
                       >
                         Remove
                       </button>
@@ -220,11 +224,11 @@ export default function Cart() {
                         placeholder="CIPHER (TRY: VOID10)"
                         value={promoInput}
                         onChange={(e) => setPromoInput(e.target.value)}
-                        className="flex-1 bg-white border border-black/15 px-3 py-2 text-xs font-mono uppercase tracking-wider focus:outline-none focus:border-black"
+                        className="flex-1 min-w-0 min-h-[42px] bg-white border border-black/15 px-3 py-2 text-xs font-mono uppercase tracking-wider focus:outline-none focus:border-black"
                       />
                       <button
                         type="submit"
-                        className="bg-black text-white px-4 py-2 font-mono text-xs uppercase tracking-wider font-bold hover:bg-black/80 transition-colors cursor-pointer"
+                        className="bg-black text-white px-4 min-h-[42px] font-mono text-xs uppercase tracking-wider font-bold hover:bg-black/80 transition-colors cursor-pointer shrink-0"
                       >
                         Apply
                       </button>
@@ -275,8 +279,9 @@ export default function Cart() {
 
                 {/* Checkout CTA */}
                 <button
+                  type="button"
                   onClick={() => navigate('/checkout')}
-                  className="w-full bg-black text-white py-4 font-mono text-xs uppercase tracking-[0.25em] font-bold hover:bg-black/85 transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 mb-3"
+                  className="w-full min-h-[44px] bg-black text-white py-4 px-3 font-mono text-xs uppercase tracking-[0.14em] sm:tracking-[0.25em] font-bold hover:bg-black/85 transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 mb-3"
                 >
                   Proceed to Secure Checkout →
                 </button>

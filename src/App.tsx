@@ -1,13 +1,14 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import Cursor from './components/Cursor';
 import CartDrawer from './components/CartDrawer';
 import { CartProvider } from './context/CartContext';
 import { StoreProvider } from './context/StoreContext';
 import { AuthProvider } from './context/AuthContext';
+import { NavThemeProvider } from './context/NavThemeContext';
 import Home from './pages/Home';
 import Collection from './pages/Collection';
+import Trending from './pages/Trending';
 import Product from './pages/Product';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -27,30 +28,32 @@ function App() {
       <AuthProvider>
         <StoreProvider>
           <CartProvider>
-            <div className="min-h-screen bg-white text-dark selection:bg-black selection:text-white">
-              <Cursor />
-              <Navbar />
-              <CartDrawer />
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/collection" element={<Collection />} />
-                <Route path="/product/:id" element={<Product />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/login" element={<Auth />} />
-                <Route path="/register" element={<Auth />} />
-                <Route path="/account" element={<Auth />} />
-                <Route path="/admin" element={<Admin />} />
-                <Route path="/terms" element={<Terms />} />
-                <Route path="/privacy" element={<PrivacyPolicy />} />
-                <Route path="/refund-policy" element={<RefundPolicy />} />
-                <Route path="/shipping-policy" element={<ShippingPolicy />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-              <Footer />
-            </div>
+            <NavThemeProvider>
+              <div className="min-h-screen bg-white text-dark selection:bg-black selection:text-white">
+                <Navbar />
+                <CartDrawer />
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/collection" element={<Collection />} />
+                  <Route path="/trending" element={<Trending />} />
+                  <Route path="/product/:id" element={<Product />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/cart" element={<Cart />} />
+                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/login" element={<Auth />} />
+                  <Route path="/register" element={<Auth />} />
+                  <Route path="/account" element={<Auth />} />
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/privacy" element={<PrivacyPolicy />} />
+                  <Route path="/refund-policy" element={<RefundPolicy />} />
+                  <Route path="/shipping-policy" element={<ShippingPolicy />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+                <Footer />
+              </div>
+            </NavThemeProvider>
           </CartProvider>
         </StoreProvider>
       </AuthProvider>

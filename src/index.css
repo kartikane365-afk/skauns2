@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700;900&family=Permanent+Marker&family=Sedgwick+Ave+Display&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&family=Bebas+Neue&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Inter:wght@300;400;500;600;700;900&family=Manrope:wght@200;300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -14,13 +14,15 @@
   --color-accent: #ffffff;
   --color-accent-glow: #ffffff;
   
-  --font-hn: "Inter", sans-serif;
-  --font-anton: "Anton", sans-serif;
-  --font-graffiti: "Sedgwick Ave Display", cursive;
-  --font-marker: "Permanent Marker", cursive;
-  --font-syne: "Syne", sans-serif;
-  --font-bebas: "Bebas Neue", sans-serif;
-  --font-mono: 'Space Mono', monospace;
+  --font-hn: "Manrope", "Inter", sans-serif;
+  --font-editorial: "IM Fell English", Georgia, serif;
+  --font-manrope: "Manrope", "Inter", sans-serif;
+  --font-anton: "IM Fell English", Georgia, serif;
+  --font-graffiti: "IM Fell English", Georgia, serif;
+  --font-marker: "IM Fell English", Georgia, serif;
+  --font-syne: "IM Fell English", Georgia, serif;
+  --font-bebas: "IM Fell English", Georgia, serif;
+  --font-mono: "Manrope", "Inter", sans-serif;
   --font-space-mono: 'Space Mono', monospace;
 
   /* Premium easing */
@@ -382,6 +384,14 @@
     transform: scale(0.98);
   }
 
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     * {
       animation-duration: 0.01ms !important;
@@ -398,27 +408,41 @@
 ::-webkit-scrollbar-thumb:hover { background: #555555; }
 
 /* ─── Base ─────────────────────────────────────── */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   background-color: #0a0a0a;
   color: #f4f4f0;
-  font-family: "Inter", sans-serif;
-  overflow-x: hidden;
+  font-family: "Manrope", "Inter", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Force cursor none only on devices with fine pointer (mouse/trackpad) */
-@media (pointer: fine) {
-  body, *, *::before, *::after {
-    cursor: none !important;
-  }
+/* Harmonize all display font classes site-wide with IM Fell English */
+.font-editorial,
+.font-syne,
+.font-anton,
+.font-bebas {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 
-/* Touch devices maintain native touch interactions */
-@media (pointer: coarse) {
-  body, *, *::before, *::after {
-    cursor: auto !important;
-  }
+h1.font-editorial,
+h2.font-editorial,
+h1.font-syne,
+h2.font-syne,
+h1.font-anton,
+h2.font-anton,
+h1.font-bebas,
+h2.font-bebas {
+  font-weight: 400;
+  line-height: 1.06;
 }
 
 html { scroll-behavior: smooth; }

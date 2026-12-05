@@ -110,8 +110,8 @@ export default function Auth() {
     );
 
     return (
-      <div className="bg-white text-dark min-h-screen pt-28 sm:pt-36 pb-24 relative overflow-hidden">
-        <div className="max-w-[1200px] mx-auto px-6 sm:px-10">
+      <div className="bg-white text-dark min-h-screen pt-20 sm:pt-32 pb-20 sm:pb-24 relative overflow-hidden">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-10">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/40 mb-6">
             <Link to="/" className="hover:text-black">Home</Link>
@@ -189,7 +189,7 @@ export default function Auth() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/10 pb-3">
                       <div>
                         <span className="text-[10px] text-dark/45 uppercase block">// GENERATED ORDER CODE</span>
-                        <span className="font-bold text-sm sm:text-base text-black tracking-wider">
+                        <span className="font-bold text-sm sm:text-base text-black tracking-wider break-all">
                           {ord.orderCode}
                         </span>
                       </div>
@@ -241,7 +241,7 @@ export default function Auth() {
 
   // Login / Register View
   return (
-    <div className="bg-white text-dark min-h-screen pt-28 sm:pt-36 pb-24 relative overflow-hidden">
+    <div className="bg-white text-dark min-h-screen pt-20 sm:pt-32 pb-20 sm:pb-24 relative overflow-hidden">
       {/* Watermark */}
       <div className="absolute top-20 right-0 pointer-events-none select-none overflow-hidden">
         <span className="font-bebas text-[24vw] text-black/[0.02] leading-none whitespace-nowrap block">
@@ -249,9 +249,9 @@ export default function Auth() {
         </span>
       </div>
 
-      <div className="max-w-lg mx-auto px-6 relative z-10">
+      <div className="max-w-lg mx-auto px-4 sm:px-6 relative z-10">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/40 mb-6">
+        <div className="flex items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/45 mb-5 sm:mb-6">
           <Link to="/" className="hover:text-black">Home</Link>
           <span>/</span>
           <span className="text-black font-bold">{mode === 'login' ? 'Sign In' : 'Register'}</span>
@@ -268,7 +268,7 @@ export default function Auth() {
           </div>
         )}
 
-        <div className="border-2 border-black bg-white p-6 sm:p-8 shadow-sm">
+        <div className="border-2 border-black bg-white p-5 sm:p-8 shadow-sm">
           {/* Tabs */}
           <div className="grid grid-cols-2 border-b border-black/15 mb-6 font-mono text-xs">
             <button

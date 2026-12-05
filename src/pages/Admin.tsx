@@ -10,8 +10,12 @@ import {
 } from '../context/StoreContext';
 import { formatPrice, type Product } from '../data/products';
 import { uploadCatalogImage } from '../utils/storeDb';
+import { AdminTrendingPanel } from '../components/AdminTrendingPanel';
+import { AdminSectionLeadManager } from '../components/AdminSectionLeadManager';
+import { AdminConfirmDialog, type ConfirmDialogRequest } from '../components/AdminConfirmDialog';
+import { applySectionOrdersToCatalog } from '../utils/sectionOrderHelper';
 
-type AdminTab = 'products' | 'categories' | 'banners' | 'hero' | 'orders';
+type AdminTab = 'products' | 'categories' | 'banners' | 'hero' | 'trending' | 'orders';
 
 export default function Admin() {
   const { user, isAdmin, isCloudAuth, isFirebaseUserLoggedIn, authLoading, logout, changePassword } = useAuth();
@@ -20,6 +24,9 @@ export default function Admin() {
     categories,
     sectionBanners,
     heroSlides,
+    trendingIds,
+    trendingProducts,
+    sectionOrders,
     orders,
     isCloudSynced,
     addProduct,
@@ -35,6 +42,9 @@ export default function Admin() {
     updateHeroSlide,
     deleteHeroSlide,
     moveHeroSlide,
+    toggleTrendingItem,
+    getSectionProducts,
+    setSectionFirstItem,
     updateOrderStatus,
     deleteOrder,
     syncDefaultsToCloud,
@@ -45,10 +55,23 @@ export default function Admin() {
   const [activeTab, setActiveTab] = useState<AdminTab>('products');
   const [toast, setToast] = useState<string | null>(null);
   const [viewingScreenshot, setViewingScreenshot] = useState<string | null>(null);
+  const [pendingConfirm, setPendingConfirm] = useState<ConfirmDialogRequest | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2800);
+  };
+
+  const handleExecuteConfirm = async () => {
+    if (!pendingConfirm || confirmBusy) return;
+    setConfirmBusy(true);
+    try {
+      await pendingConfirm.onConfirm();
+    } finally {
+      setConfirmBusy(false);
+      setPendingConfirm(null);
+    }
   };
 
   // ──────────────────────────────────────────────────────────────
@@ -452,7 +475,7 @@ export default function Admin() {
     );
   }
 
-  const filteredProducts = products.filter((p) => {
+  const filteredProducts = applySectionOrdersToCatalog(products, sectionOrders).filter((p) => {
     const matchesCat = productCatFilter === 'ALL' || p.category === productCatFilter;
     const q = productSearch.trim().toLowerCase();
     const matchesQ =
@@ -545,12 +568,13 @@ export default function Admin() {
         )}
 
         {/* Live Metric Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 mb-8 font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-8 font-mono">
           {[
             { label: 'Products', val: products.length, tab: 'products' as AdminTab },
             { label: 'Categories', val: categories.length, tab: 'categories' as AdminTab },
             { label: 'Section Banners', val: sectionBanners.length, tab: 'banners' as AdminTab },
             { label: 'Landing Hero Slides', val: heroSlides.length, tab: 'hero' as AdminTab },
+            { label: 'Trending Rotation', val: trendingProducts.length, tab: 'trending' as AdminTab },
             { label: 'Orders & Codes', val: orders.length, tab: 'orders' as AdminTab },
           ].map((stat) => (
             <button
@@ -578,7 +602,8 @@ export default function Admin() {
               ['categories', '02 // Categories'],
               ['banners', '03 // Section Banners'],
               ['hero', '04 // Main Landing Images'],
-              ['orders', '05 // Orders, Codes & Settings'],
+              ['trending', '05 // Trending & Sequence'],
+              ['orders', '06 // Orders, Codes & Settings'],
             ] as [AdminTab, string][]
           ).map(([key, label]) => (
             <button
@@ -629,6 +654,8 @@ export default function Admin() {
                 + Add New Product
               </button>
             </div>
+
+            <AdminSectionLeadManager onToast={showToast} compact />
 
             {/* Add / Edit Product Drawer/Panel */}
             {showProductForm && (
@@ -1022,10 +1049,15 @@ export default function Admin() {
 
             {/* Products Table / Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredProducts.map((p) => (
+              {filteredProducts.map((p) => {
+                const sectionLeadId = getSectionProducts(p.category)[0]?.id;
+                const isFirstInSection = sectionLeadId === p.id;
+                return (
                 <div
                   key={p.id}
-                  className="bg-white border border-black/15 p-4 flex gap-4 items-start justify-between hover:border-black transition-colors"
+                  className={`bg-white border p-4 flex gap-4 items-start justify-between transition-colors ${
+                    isFirstInSection ? 'border-black ring-1 ring-black/15' : 'border-black/15 hover:border-black'
+                  }`}
                 >
                   <div className="flex gap-3 min-w-0">
                     <img
@@ -1046,25 +1078,69 @@ export default function Admin() {
                   </div>
                   <div className="flex flex-col gap-1.5 font-mono text-[10px] flex-shrink-0">
                     <button
+                      type="button"
+                      disabled={isFirstInSection}
+                      onClick={async () => {
+                        const res = await setSectionFirstItem(p.category, p.id);
+                        showToast(
+                          res.cloudSynced
+                            ? `"${p.name}" set as 1st in ${p.category} (synced to Cloud Firestore)`
+                            : `"${p.name}" set as 1st in ${p.category}`
+                        );
+                      }}
+                      className={`border px-2.5 py-1 uppercase font-bold transition-colors ${
+                        isFirstInSection
+                          ? 'bg-emerald-700 text-white border-emerald-700 cursor-default'
+                          : 'border-black/30 text-dark hover:bg-black hover:text-white hover:border-black cursor-pointer'
+                      }`}
+                    >
+                      {isFirstInSection ? '★ 1st in Sec' : 'Set 1st'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const isCurrently = trendingIds.includes(p.id);
+                        await toggleTrendingItem(p.id);
+                        showToast(isCurrently ? `Removed "${p.name}" from Trending` : `Added "${p.name}" to Trending`);
+                      }}
+                      className={`border px-2.5 py-1 uppercase font-bold transition-colors ${
+                        trendingIds.includes(p.id)
+                          ? 'bg-black text-white border-black'
+                          : 'border-black/25 text-dark/70 hover:border-black hover:text-black'
+                      }`}
+                    >
+                      {trendingIds.includes(p.id)
+                        ? `★ #${trendingIds.indexOf(p.id) + 1}`
+                        : '+ Trend'}
+                    </button>
+                    <button
                       onClick={() => openEditProductForm(p)}
                       className="border border-black px-2.5 py-1 uppercase font-bold hover:bg-black hover:text-white transition-colors"
                     >
                       Edit
                     </button>
                     <button
-                      onClick={async () => {
-                        if (window.confirm(`Delete "${p.name}" from live catalog?`)) {
-                          await deleteProduct(p.id);
-                          showToast(`Deleted "${p.name}"`);
-                        }
+                      type="button"
+                      aria-label={`Delete ${p.name}`}
+                      onClick={() => {
+                        setPendingConfirm({
+                          title: `Delete "${p.name}"?`,
+                          message: 'This removes the product from your live storefront catalog across devices.',
+                          confirmLabel: 'Delete Product',
+                          onConfirm: async () => {
+                            await deleteProduct(p.id);
+                            showToast(`Deleted "${p.name}"`);
+                          },
+                        });
                       }}
-                      className="border border-red-200 text-red-700 px-2.5 py-1 uppercase font-bold hover:bg-red-600 hover:text-white transition-colors"
+                      className="border border-red-200 text-red-700 px-2.5 py-1 uppercase font-bold hover:bg-red-600 hover:text-white transition-colors cursor-pointer"
                     >
                       Delete
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -1073,7 +1149,9 @@ export default function Admin() {
         {/* TAB 02: CATEGORIES MANAGER                                  */}
         {/* ═══════════════════════════════════════════════════════════ */}
         {activeTab === 'categories' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="space-y-8">
+            <AdminSectionLeadManager onToast={showToast} />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <form
               onSubmit={handleSaveCategory}
               className="lg:col-span-5 bg-white border-2 border-black p-6 space-y-4 font-mono text-xs"
@@ -1202,13 +1280,20 @@ export default function Admin() {
                         Edit
                       </button>
                       <button
+                        type="button"
+                        aria-label={`Delete category ${cat.name}`}
                         onClick={() => {
-                          if (window.confirm(`Delete category "${cat.name}"?`)) {
-                            deleteCategory(cat.id);
-                            showToast(`Deleted category "${cat.name}"`);
-                          }
+                          setPendingConfirm({
+                            title: `Delete category "${cat.name}"?`,
+                            message: 'This removes the category shelf from your storefront navigation and homepage.',
+                            confirmLabel: 'Delete Category',
+                            onConfirm: () => {
+                              deleteCategory(cat.id);
+                              showToast(`Deleted category "${cat.name}"`);
+                            },
+                          });
                         }}
-                        className="border border-red-200 text-red-700 px-3 py-1.5 uppercase font-bold hover:bg-red-600 hover:text-white"
+                        className="border border-red-200 text-red-700 px-3 py-1.5 uppercase font-bold hover:bg-red-600 hover:text-white cursor-pointer"
                       >
                         Delete
                       </button>
@@ -1216,6 +1301,7 @@ export default function Admin() {
                   </div>
                 );
               })}
+            </div>
             </div>
           </div>
         )}
@@ -1369,13 +1455,20 @@ export default function Admin() {
                         Edit
                       </button>
                       <button
+                        type="button"
+                        aria-label={`Delete banner ${b.title}`}
                         onClick={() => {
-                          if (window.confirm(`Delete section banner "${b.title}"?`)) {
-                            deleteSectionBanner(b.id);
-                            showToast(`Deleted banner "${b.title}"`);
-                          }
+                          setPendingConfirm({
+                            title: `Delete section banner "${b.title}"?`,
+                            message: 'This removes the editorial banner above this category section.',
+                            confirmLabel: 'Delete Banner',
+                            onConfirm: () => {
+                              deleteSectionBanner(b.id);
+                              showToast(`Deleted banner "${b.title}"`);
+                            },
+                          });
                         }}
-                        className="border border-red-200 text-red-700 px-3 py-1.5 uppercase font-bold hover:bg-red-600 hover:text-white"
+                        className="border border-red-200 text-red-700 px-3 py-1.5 uppercase font-bold hover:bg-red-600 hover:text-white cursor-pointer"
                       >
                         Delete
                       </button>
@@ -1618,14 +1711,21 @@ export default function Admin() {
                         Edit
                       </button>
                       <button
+                        type="button"
                         disabled={heroSlides.length <= 1}
+                        aria-label={`Delete slide ${slide.label}`}
                         onClick={() => {
-                          if (window.confirm(`Delete landing slide "${slide.label}"?`)) {
-                            deleteHeroSlide(slide.id);
-                            showToast(`Deleted slide "${slide.label}"`);
-                          }
+                          setPendingConfirm({
+                            title: `Delete landing slide "${slide.label}"?`,
+                            message: 'This removes the image from the main landing page hero slideshow.',
+                            confirmLabel: 'Delete Slide',
+                            onConfirm: () => {
+                              deleteHeroSlide(slide.id);
+                              showToast(`Deleted slide "${slide.label}"`);
+                            },
+                          });
                         }}
-                        className="border border-red-200 text-red-700 px-3 py-1.5 uppercase font-bold hover:bg-red-600 hover:text-white disabled:opacity-30"
+                        className="border border-red-200 text-red-700 px-3 py-1.5 uppercase font-bold hover:bg-red-600 hover:text-white disabled:opacity-30 cursor-pointer"
                       >
                         Delete
                       </button>
@@ -1638,7 +1738,12 @@ export default function Admin() {
         )}
 
         {/* ═══════════════════════════════════════════════════════════ */}
-        {/* TAB 05: ORDERS, GENERATED CODES & MASTER SETTINGS           */}
+        {/* TAB 05: TRENDING ROTATION & SEQUENCE MANAGER                */}
+        {/* ═══════════════════════════════════════════════════════════ */}
+        {activeTab === 'trending' && <AdminTrendingPanel onToast={showToast} />}
+
+        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* TAB 06: ORDERS, GENERATED CODES & MASTER SETTINGS           */}
         {/* ═══════════════════════════════════════════════════════════ */}
         {activeTab === 'orders' && (
           <div className="space-y-8 font-mono text-xs">
@@ -1686,13 +1791,20 @@ export default function Admin() {
                             {copiedOrderId === ord.orderId ? '✓ Copied Code' : 'Copy Manifest'}
                           </button>
                           <button
+                            type="button"
+                            aria-label={`Delete order ${ord.orderId}`}
                             onClick={() => {
-                              if (window.confirm(`Delete order record ${ord.orderId}?`)) {
-                                deleteOrder(ord.orderId);
-                                showToast(`Deleted order ${ord.orderId}`);
-                              }
+                              setPendingConfirm({
+                                title: `Delete order ${ord.orderId}?`,
+                                message: 'This permanently deletes this order record from the dashboard.',
+                                confirmLabel: 'Delete Order',
+                                onConfirm: () => {
+                                  deleteOrder(ord.orderId);
+                                  showToast(`Deleted order ${ord.orderId}`);
+                                },
+                              });
                             }}
-                            className="border border-red-200 text-red-700 px-3 py-1.5 text-[10px] uppercase font-bold hover:bg-red-600 hover:text-white"
+                            className="border border-red-200 text-red-700 px-3 py-1.5 text-[10px] uppercase font-bold hover:bg-red-600 hover:text-white cursor-pointer"
                           >
                             Delete
                           </button>
@@ -1792,13 +1904,20 @@ export default function Admin() {
                     </button>
                   )}
                   <button
-                    onClick={async () => {
-                      if (window.confirm('Restore products, categories, banners, and landing slides to factory defaults?')) {
-                        await resetStoreToDefaults();
-                        showToast('Restored catalog & banners to defaults');
-                      }
+                    type="button"
+                    onClick={() => {
+                      setPendingConfirm({
+                        title: 'Restore Storefront Defaults?',
+                        message: 'This restores products, categories, section banners, and landing slides to factory defaults. Customer orders remain preserved.',
+                        confirmLabel: 'Restore Defaults',
+                        tone: 'warning',
+                        onConfirm: async () => {
+                          await resetStoreToDefaults();
+                          showToast('Restored catalog & banners to defaults');
+                        },
+                      });
                     }}
-                    className="border border-red-600 text-red-700 hover:bg-red-600 hover:text-white px-5 py-2.5 uppercase font-bold transition-colors"
+                    className="border border-red-600 text-red-700 hover:bg-red-600 hover:text-white px-5 py-2.5 uppercase font-bold transition-colors cursor-pointer"
                   >
                     Reset Storefront Defaults
                   </button>
@@ -1839,6 +1958,14 @@ export default function Admin() {
           </div>
         </div>
       )}
+      <AdminConfirmDialog
+        request={pendingConfirm}
+        busy={confirmBusy}
+        onCancel={() => {
+          if (!confirmBusy) setPendingConfirm(null);
+        }}
+        onConfirm={handleExecuteConfirm}
+      />
     </div>
   );
 }

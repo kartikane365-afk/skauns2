@@ -1,4 +1,9 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  splitBannerEditorialHeading,
+  toEditorialTitle,
+} from '../utils/bannerFormatHelper';
 
 export interface SectionBannerProps {
   title: string;
@@ -9,6 +14,11 @@ export interface SectionBannerProps {
   targetSectionId: string;
   itemCount: number;
   objectPosition?: string;
+  formatIndex?: number;
+  theme?: 'dark' | 'light';
+  ctaLink?: string;
+  featuredProductId?: string;
+  featuredProductName?: string;
 }
 
 export const SectionBanner: React.FC<SectionBannerProps> = ({
@@ -20,8 +30,23 @@ export const SectionBanner: React.FC<SectionBannerProps> = ({
   targetSectionId,
   itemCount,
   objectPosition = 'object-[center_32%]',
+  formatIndex = 0,
+  theme = 'light',
+  ctaLink,
+  featuredProductId,
+  featuredProductName,
 }) => {
-  const scrollToTarget = () => {
+  const navigate = useNavigate();
+  const { lead, accent } = splitBannerEditorialHeading(title, categoryName);
+  const editorialCategory = toEditorialTitle(categoryName);
+  const chapterNum = String(formatIndex + 1).padStart(2, '0');
+  const isDark = theme === 'dark';
+
+  const handleBannerClick = () => {
+    if (ctaLink) {
+      navigate(ctaLink);
+      return;
+    }
     const el = document.getElementById(targetSectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -30,65 +55,117 @@ export const SectionBanner: React.FC<SectionBannerProps> = ({
 
   return (
     <section
-      onClick={scrollToTarget}
-      className="relative w-full h-[260px] sm:h-[300px] md:h-[320px] overflow-hidden border-y border-black/10 select-none cursor-pointer group"
-      aria-label={`SKAUNS ${title} Section Banner`}
+      onClick={handleBannerClick}
+      className={`relative w-full h-[320px] sm:h-[380px] md:h-[430px] overflow-hidden border-y select-none cursor-pointer group ${
+        isDark ? 'border-white/10 bg-[#0a0a0a]' : 'border-black/[0.08] bg-[#e9eaec]'
+      }`}
+      aria-label={`SKAUNS ${lead} ${accent} Section Banner`}
     >
-      {/* Full-width Edge-to-Edge Campaign Image (Cropped to optimal focal zone) */}
+      {/* Full-bleed campaign photography */}
       <img
         src={image}
-        alt={`SKAUNS ${title} Campaign`}
-        className={`absolute inset-0 w-full h-full object-cover ${objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
+        alt={`SKAUNS ${lead} ${accent} Campaign`}
+        referrerPolicy="no-referrer"
+        className={`absolute inset-0 w-full h-full object-cover ${objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.025]`}
         loading="eager"
       />
 
-      {/* Contrast Scrim for Text Legibility Over High-Key Backgrounds */}
-      <div className="absolute inset-0 bg-black/25 pointer-events-none transition-opacity duration-500 group-hover:bg-black/15" />
+      {/* Adaptive editorial scrim preserving subject and SK monogram visibility */}
+      {isDark ? (
+        <div className="absolute inset-0 bg-gradient-to-t from-black/86 via-black/38 to-black/15 sm:bg-gradient-to-r sm:from-black/84 sm:via-black/36 sm:to-transparent pointer-events-none" />
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-t from-[#eceee9]/95 via-[#eceee9]/40 to-transparent sm:bg-gradient-to-r sm:from-[#eceee9]/92 sm:via-[#eceee9]/35 sm:to-transparent pointer-events-none" />
+      )}
 
-      {/* Center Brutalist Overlay */}
-      <div className="absolute inset-0 z-10 flex flex-col items-center justify-center text-center px-4 pointer-events-none">
-        
-        {/* Top Kicker: SKAUNS + GSM */}
-        <p className="font-mono text-[10px] sm:text-xs uppercase tracking-[0.45em] text-white font-bold mb-1 [text-shadow:_0_2px_14px_rgba(0,0,0,0.9)]">
-          SKAUNS // {gsm}
-        </p>
+      {/* Unified Format 01: Editorial Luxury Serif (IM Fell English + Manrope) */}
+      <div className="absolute inset-0 z-10 max-w-[1400px] mx-auto px-5 sm:px-10 flex items-end sm:items-center justify-between pb-6 sm:pb-0">
+        <div className="max-w-sm sm:max-w-md">
+          <p
+            className={`font-manrope font-normal text-[10px] uppercase tracking-[0.32em] mb-2 ${
+              isDark ? 'text-white/65' : 'text-black/55'
+            }`}
+          >
+            Chapter {chapterNum} · {gsm}
+          </p>
 
-        {/* Center Title: Transparent center with distinct white outline & dark shadow */}
-        <h2
-          className="font-anton uppercase tracking-[0.06em] text-5xl sm:text-7xl md:text-8xl lg:text-9xl leading-[0.85] text-transparent select-none !mb-0"
-          style={{
-            WebkitTextStroke: '2px rgba(255, 255, 255, 0.95)',
-            filter: 'drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.9))',
-          }}
-        >
-          {title}.
-        </h2>
+          <h2
+            className={`font-editorial font-normal text-4xl sm:text-5xl lg:text-[3.75rem] leading-[0.98] tracking-[-0.012em] !mb-0 ${
+              isDark ? 'text-white' : 'text-[#0a0a0a]'
+            }`}
+          >
+            <span>{lead}</span>{' '}
+            <span className={`italic ${isDark ? 'text-white/85' : 'text-black/80'}`}>{accent}</span>
+          </h2>
 
-        {/* Bottom Cool Line */}
-        <p className="font-mono text-[11px] sm:text-xs md:text-sm text-white/95 uppercase tracking-[0.25em] mt-2 sm:mt-3 max-w-2xl px-4 [text-shadow:_0_2px_12px_rgba(0,0,0,0.95)]">
-          {coolLine}
-        </p>
+          <p
+            className={`font-manrope font-light text-xs leading-relaxed mt-2.5 sm:mt-3 line-clamp-2 ${
+              isDark ? 'text-white/75' : 'text-black/65'
+            }`}
+          >
+            {coolLine}
+          </p>
 
-        {/* Scroll Pill Indicator */}
-        <div className="mt-3.5 inline-flex items-center gap-2 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.3em] text-white/80 group-hover:text-white transition-colors duration-300 [text-shadow:_0_2px_10px_rgba(0,0,0,0.9)]">
-          <span>Explore {itemCount} {categoryName}</span>
-          <span className="transform group-hover:translate-y-0.5 transition-transform duration-300 text-xs">↓</span>
+          <div className="mt-4 sm:mt-5 flex flex-wrap items-center gap-x-6 gap-y-2.5">
+            {ctaLink ? (
+              <Link
+                to={ctaLink}
+                onClick={(e) => e.stopPropagation()}
+                className={`inline-flex items-center gap-2.5 pb-1 border-b font-manrope font-medium text-[11px] uppercase tracking-[0.22em] transition-colors duration-300 ${
+                  isDark
+                    ? 'border-white/50 hover:border-white text-white'
+                    : 'border-black/45 hover:border-black text-[#0a0a0a]'
+                }`}
+              >
+                <span>Explore {itemCount} Pieces</span>
+                <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </Link>
+            ) : (
+              <div
+                className={`inline-flex items-center gap-2.5 pb-1 border-b font-manrope font-medium text-[11px] uppercase tracking-[0.22em] transition-colors duration-300 ${
+                  isDark
+                    ? 'border-white/50 group-hover:border-white text-white'
+                    : 'border-black/45 group-hover:border-black text-[#0a0a0a]'
+                }`}
+              >
+                <span>Explore {itemCount} Pieces</span>
+                <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+              </div>
+            )}
+
+            {featuredProductId && (
+              <Link
+                to={`/product/${featuredProductId}`}
+                onClick={(e) => e.stopPropagation()}
+                className={`inline-flex items-center gap-2 pb-1 border-b font-manrope font-light text-[10px] uppercase tracking-[0.22em] transition-colors duration-300 ${
+                  isDark
+                    ? 'border-white/30 hover:border-white text-white/80 hover:text-white'
+                    : 'border-black/30 hover:border-black text-black/70 hover:text-black'
+                }`}
+              >
+                <span>Shop {featuredProductName || 'Featured Piece'}</span>
+                <span>↗</span>
+              </Link>
+            )}
+          </div>
         </div>
 
-      </div>
-
-      {/* Technical corner ticks */}
-      <div className="absolute top-4 left-6 z-20 pointer-events-none font-mono text-[9px] text-white/70 tracking-[0.3em] uppercase [text-shadow:_0_1px_8px_rgba(0,0,0,0.9)] hidden sm:block">
-        + {categoryName}
-      </div>
-      <div className="absolute top-4 right-6 z-20 pointer-events-none font-mono text-[9px] text-white/70 tracking-[0.3em] uppercase [text-shadow:_0_1px_8px_rgba(0,0,0,0.9)] hidden sm:block">
-        {gsm} +
-      </div>
-      <div className="absolute bottom-4 left-6 z-20 pointer-events-none font-mono text-[9px] text-white/70 tracking-[0.3em] uppercase [text-shadow:_0_1px_8px_rgba(0,0,0,0.9)] hidden sm:block">
-        + SKAUNS SS26
-      </div>
-      <div className="absolute bottom-4 right-6 z-20 pointer-events-none font-mono text-[9px] text-white/70 tracking-[0.3em] uppercase [text-shadow:_0_1px_8px_rgba(0,0,0,0.9)] hidden sm:block">
-        CHAPTER ARCHIVE +
+        {/* Keep top-right clean when dark campaign image has baked-in SK logo at bottom-right */}
+        <div className="hidden lg:block self-start pt-8 text-right font-manrope max-w-[210px]">
+          <p
+            className={`text-[10px] uppercase tracking-[0.3em] ${
+              isDark ? 'text-white/65' : 'text-black/55'
+            }`}
+          >
+            {editorialCategory}
+          </p>
+          <p
+            className={`text-[11px] font-light mt-1 ${
+              isDark ? 'text-white/45' : 'text-black/45'
+            }`}
+          >
+            SKAUNS SS26 Archive
+          </p>
+        </div>
       </div>
     </section>
   );

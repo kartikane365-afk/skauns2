@@ -226,40 +226,40 @@ export default function Checkout() {
     const waText = encodeURIComponent(confirmedOrder.orderManifestCode);
 
     return (
-      <div className="bg-white text-dark min-h-screen pt-28 sm:pt-36 pb-24 relative overflow-hidden">
-        <div className="max-w-[820px] mx-auto px-6 sm:px-10">
-          <div className="border-2 border-black p-6 sm:p-10 bg-white shadow-2xl relative">
-            <div className="flex items-center justify-between border-b border-black pb-4 mb-6">
+      <div className="bg-white text-dark min-h-screen pt-20 sm:pt-32 pb-20 sm:pb-24 relative overflow-hidden">
+        <div className="max-w-[820px] mx-auto px-4 sm:px-10">
+          <div className="border-2 border-black p-4 sm:p-10 bg-white shadow-2xl relative">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-4 mb-6">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse" />
-                <span className="font-mono text-xs uppercase font-bold tracking-widest text-dark">
+                <span className="w-3 h-3 bg-emerald-500 rounded-full animate-pulse shrink-0" />
+                <span className="font-mono text-[11px] sm:text-xs uppercase font-bold tracking-widest text-dark">
                   Transmission Authorized // Payment Logged
                 </span>
               </div>
-              <span className="font-mono text-xs text-dark/40 font-bold">{confirmedOrder.timestamp}</span>
+              <span className="font-mono text-xs text-dark/45 font-bold">{confirmedOrder.timestamp}</span>
             </div>
 
             <div className="text-center py-4 border-b border-black/10 mb-6">
-              <div className="w-16 h-16 rounded-full border-2 border-black flex items-center justify-center mx-auto mb-4 text-2xl font-bold font-mono">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-black flex items-center justify-center mx-auto mb-4 text-2xl font-bold font-mono">
                 ✓
               </div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-dark/40 mb-1">
+              <p className="font-mono text-[10px] uppercase tracking-[0.24em] sm:tracking-[0.3em] text-dark/45 mb-1">
                 Generated Order Verification Code
               </p>
-              <h1 className="font-mono font-black text-lg sm:text-2xl tracking-wider uppercase text-black mb-2 bg-[#f7f7f5] border border-black/15 px-4 py-2 inline-block">
+              <h1 className="font-mono font-black text-base sm:text-2xl tracking-wider uppercase text-black mb-2 bg-[#f7f7f5] border border-black/15 px-3 sm:px-4 py-2 inline-block max-w-full break-all">
                 {confirmedOrder.orderCode}
               </h1>
               <p className="font-mono text-xs text-dark/70 max-w-md mx-auto leading-relaxed mt-2">
                 Your order manifest (including all products, customer info, UTR{' '}
-                <strong className="text-black font-mono">{confirmedOrder.transactionId}</strong>, and exact timestamp) has been generated and dispatched to SKAUNS Fulfillment.
+                <strong className="text-black font-mono break-all">{confirmedOrder.transactionId}</strong>, and exact timestamp) has been generated and dispatched to SKAUNS Fulfillment.
               </p>
             </div>
 
             {/* Generated Full Order Code Block */}
             <div className="mb-6 font-mono">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] uppercase tracking-widest text-dark/50 font-bold">
-                  // COMPLETE VERIFIED ORDER CODE & MANIFEST
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span className="text-[10px] uppercase tracking-widest text-dark/55 font-bold">
+                  // COMPLETE VERIFIED ORDER CODE &amp; MANIFEST
                 </span>
                 <button
                   type="button"
@@ -268,7 +268,7 @@ export default function Checkout() {
                     setCopiedManifest(true);
                     setTimeout(() => setCopiedManifest(false), 2200);
                   }}
-                  className="bg-black text-white px-3 py-1 text-[10px] uppercase tracking-wider font-bold hover:bg-black/80"
+                  className="bg-black text-white px-3 min-h-[36px] text-[10px] uppercase tracking-wider font-bold hover:bg-black/80 cursor-pointer"
                 >
                   {copiedManifest ? '✓ Copied Order Code' : 'Copy Order Code'}
                 </button>
@@ -412,23 +412,23 @@ export default function Checkout() {
   // COMPULSORY REGISTRATION / LOGIN GATE BEFORE PAYMENT
   if (!user) {
     return (
-      <div className="bg-white text-dark min-h-screen pt-28 sm:pt-36 pb-24 relative overflow-hidden">
+      <div className="bg-white text-dark min-h-screen pt-20 sm:pt-32 pb-20 sm:pb-24 relative overflow-hidden">
         <div className="absolute top-20 right-0 pointer-events-none select-none overflow-hidden">
           <span className="font-bebas text-[24vw] text-black/[0.02] leading-none whitespace-nowrap block">
             REGISTER
           </span>
         </div>
 
-        <div className="max-w-xl mx-auto px-6 relative z-10">
-          <div className="flex items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/40 mb-6">
+        <div className="max-w-xl mx-auto px-4 sm:px-6 relative z-10">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/45 mb-5 sm:mb-6">
             <Link to="/cart" className="hover:text-black">← Back to Bag</Link>
             <span>/</span>
             <span className="text-black font-bold">Mandatory Account Verification</span>
           </div>
 
-          <div className="border-2 border-black bg-white p-6 sm:p-8 shadow-lg">
+          <div className="border-2 border-black bg-white p-4 sm:p-8 shadow-lg">
             <div className="bg-black text-white p-4 mb-6 font-mono">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-white/60 mb-1">
+              <p className="text-[10px] uppercase tracking-[0.24em] sm:tracking-[0.3em] text-white/60 mb-1">
                 // COMPULSORY PRE-PAYMENT STEP
               </p>
               <h1 className="font-syne font-black text-xl sm:text-2xl uppercase tracking-tight">
@@ -440,26 +440,26 @@ export default function Checkout() {
             </div>
 
             {/* Bag preview pill */}
-            <div className="bg-[#f7f7f5] border border-black/15 px-4 py-3 mb-6 flex items-center justify-between font-mono text-xs">
+            <div className="bg-[#f7f7f5] border border-black/15 px-3.5 sm:px-4 py-3 mb-6 flex items-center justify-between gap-2 font-mono text-xs">
               <span className="text-dark/70 uppercase">
                 Reserved Bag: <strong className="text-black">{items.reduce((s, i) => s + i.quantity, 0)} Unit(s)</strong>
               </span>
-              <span className="font-bold text-black">{formatPrice(grandTotal)}</span>
+              <span className="font-bold text-black tabular-nums">{formatPrice(grandTotal)}</span>
             </div>
 
             {/* Register / Login tabs */}
-            <div className="grid grid-cols-2 border-b border-black/15 mb-6 font-mono text-xs">
+            <div className="grid grid-cols-2 border-b border-black/15 mb-6 font-mono text-[11px] sm:text-xs">
               <button
                 type="button"
                 onClick={() => {
                   setAuthTab('register');
                   setAuthError('');
                 }}
-                className={`py-3 uppercase tracking-[0.2em] font-bold border-b-2 -mb-[1px] ${
-                  authTab === 'register' ? 'border-black text-black' : 'border-transparent text-dark/40'
+                className={`py-3 px-2 min-h-[44px] uppercase tracking-[0.08em] sm:tracking-[0.2em] font-bold border-b-2 -mb-[1px] cursor-pointer ${
+                  authTab === 'register' ? 'border-black text-black' : 'border-transparent text-dark/45'
                 }`}
               >
-                New Account (Register)
+                New Account
               </button>
               <button
                 type="button"
@@ -467,11 +467,11 @@ export default function Checkout() {
                   setAuthTab('login');
                   setAuthError('');
                 }}
-                className={`py-3 uppercase tracking-[0.2em] font-bold border-b-2 -mb-[1px] ${
-                  authTab === 'login' ? 'border-black text-black' : 'border-transparent text-dark/40'
+                className={`py-3 px-2 min-h-[44px] uppercase tracking-[0.08em] sm:tracking-[0.2em] font-bold border-b-2 -mb-[1px] cursor-pointer ${
+                  authTab === 'login' ? 'border-black text-black' : 'border-transparent text-dark/45'
                 }`}
               >
-                Existing Member (Login)
+                Sign In
               </button>
             </div>
 
@@ -563,7 +563,7 @@ export default function Checkout() {
   }
 
   return (
-    <div className="bg-white text-dark min-h-screen pt-28 sm:pt-36 pb-24 relative overflow-hidden">
+    <div className="bg-white text-dark min-h-screen pt-20 sm:pt-32 pb-20 sm:pb-24 relative overflow-hidden">
       {/* Ghost background watermark */}
       <div className="absolute top-20 right-0 pointer-events-none select-none overflow-hidden">
         <span className="font-bebas text-[24vw] text-black/[0.02] leading-none whitespace-nowrap block">
@@ -571,9 +571,9 @@ export default function Checkout() {
         </span>
       </div>
 
-      <div className="max-w-[1280px] mx-auto px-6 sm:px-10 relative z-10">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-10 relative z-10">
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/40 mb-6">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/45 mb-5 sm:mb-6">
           <Link to="/" className="hover:text-black">Home</Link>
           <span>/</span>
           <Link to="/cart" className="hover:text-black">Syndicate Bag</Link>
@@ -587,26 +587,26 @@ export default function Checkout() {
             <h1 className="font-syne font-black text-3xl sm:text-5xl uppercase tracking-tighter text-dark mb-1">
               Checkout // UPI Protocol
             </h1>
-            <p className="font-mono text-xs sm:text-sm text-dark/50">
+            <p className="font-mono text-xs sm:text-sm text-dark/55">
               Provide your delivery coordinates, select payment protocol, and submit your 12-digit transaction ID.
             </p>
           </div>
           
-          <div className="bg-black text-white px-4 py-2 font-mono text-xs uppercase tracking-wider flex items-center gap-2 self-start md:self-auto shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <div className="bg-black text-white px-3.5 sm:px-4 py-2 font-mono text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-2 self-start md:self-auto shadow-sm">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <span className="font-bold">✦ 100% Free Air Delivery On All Orders</span>
           </div>
         </div>
 
-        <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <form onSubmit={handleSubmitOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-start">
           
           {/* Left Column (7 cols): Address & Payment Protocol Selection */}
-          <div className="lg:col-span-7 space-y-8 font-mono">
+          <div className="lg:col-span-7 space-y-6 sm:space-y-8 font-mono">
             
             {/* Step 1: Destination Coordinates */}
-            <div className="border border-black/15 p-6 sm:p-7 bg-[#fafafa]">
+            <div className="border border-black/15 p-4 sm:p-7 bg-[#fafafa]">
               <div className="flex items-center gap-3 mb-5 border-b border-black/10 pb-3">
-                <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold">
+                <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold shrink-0">
                   01
                 </span>
                 <h2 className="font-syne font-black text-lg uppercase tracking-tight text-dark">
@@ -731,9 +731,9 @@ export default function Checkout() {
             </div>
 
             {/* Step 2: Payment Protocol Selection (Prepaid vs COD with ₹99 Advance Fee) */}
-            <div className="border border-black/15 p-6 sm:p-7 bg-[#fafafa]">
+            <div className="border border-black/15 p-4 sm:p-7 bg-[#fafafa]">
               <div className="flex items-center gap-3 mb-5 border-b border-black/10 pb-3">
-                <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold">
+                <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold shrink-0">
                   02
                 </span>
                 <h2 className="font-syne font-black text-lg uppercase tracking-tight text-dark">
@@ -753,21 +753,21 @@ export default function Checkout() {
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
                       <input
                         id={prepaidRadioId}
                         type="radio"
                         name="paymentMode"
                         checked={paymentMode === 'prepaid'}
                         onChange={() => setPaymentMode('prepaid')}
-                        className="mt-1 accent-black"
+                        className="mt-1 accent-black shrink-0"
                       />
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <span className="font-bold text-dark uppercase text-xs sm:text-sm">
                             Prepaid (Direct UPI Full Payment)
                           </span>
-                          <span className="bg-black text-white text-[9px] uppercase tracking-widest px-2 py-0.5 font-bold">
+                          <span className="bg-black text-white text-[9px] uppercase tracking-widest px-2 py-0.5 font-bold whitespace-nowrap">
                             RECOMMENDED
                           </span>
                         </div>
@@ -776,7 +776,7 @@ export default function Checkout() {
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono text-sm font-bold text-dark">
+                    <span className="font-mono text-sm font-bold text-dark shrink-0 tabular-nums">
                       {formatPrice(grandTotal)}
                     </span>
                   </div>
@@ -792,21 +792,21 @@ export default function Checkout() {
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
                       <input
                         id={codRadioId}
                         type="radio"
                         name="paymentMode"
                         checked={paymentMode === 'cod'}
                         onChange={() => setPaymentMode('cod')}
-                        className="mt-1 accent-black"
+                        className="mt-1 accent-black shrink-0"
                       />
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <span className="font-bold text-dark uppercase text-xs sm:text-sm">
                             Cash On Delivery (COD)
                           </span>
-                          <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[9px] uppercase tracking-widest px-2 py-0.5 font-bold">
+                          <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[9px] uppercase tracking-widest px-2 py-0.5 font-bold whitespace-nowrap">
                             ₹99 ADVANCE REQUIRED
                           </span>
                         </div>
@@ -815,11 +815,11 @@ export default function Checkout() {
                         </p>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0 tabular-nums">
                       <span className="font-mono text-xs font-bold text-dark block">
                         ₹99 Now
                       </span>
-                      <span className="text-[10px] text-dark/50">
+                      <span className="text-[10px] text-dark/50 whitespace-nowrap">
                         +{formatPrice(balancePayableOnDelivery)} COD
                       </span>
                     </div>
@@ -835,17 +835,17 @@ export default function Checkout() {
                         The ₹99 fee is <strong>non-refundable</strong> and verifies your delivery coordinates.
                         It is <strong>strictly deducted from your garment price</strong>.
                       </p>
-                      <div className="bg-white border border-black/10 p-2 mt-2 font-mono text-[10px] space-y-0.5">
-                        <div className="flex justify-between">
+                      <div className="bg-white border border-black/10 p-2 mt-2 font-mono text-[10px] space-y-0.5 tabular-nums">
+                        <div className="flex justify-between gap-2">
                           <span>Total Garment Value:</span>
                           <span>{formatPrice(grandTotal)}</span>
                         </div>
-                        <div className="flex justify-between text-emerald-700 font-bold">
+                        <div className="flex justify-between gap-2 text-emerald-700 font-bold">
                           <span>Paid Now via UPI (Advance):</span>
                           <span>−₹99</span>
                         </div>
-                        <div className="flex justify-between text-black font-bold border-t border-black/10 pt-1">
-                          <span>Remaining Balance to Courier on Delivery:</span>
+                        <div className="flex justify-between gap-2 text-black font-bold border-t border-black/10 pt-1">
+                          <span>Balance to Courier on Delivery:</span>
                           <span>{formatPrice(balancePayableOnDelivery)}</span>
                         </div>
                       </div>
@@ -857,17 +857,17 @@ export default function Checkout() {
             </div>
 
             {/* Step 3: UPI Payment Gateway (QR Code + Deep Links) */}
-            <div className="border-2 border-black p-6 sm:p-8 bg-white shadow-sm">
+            <div className="border-2 border-black p-4 sm:p-8 bg-white shadow-sm">
               <div className="flex items-center gap-3 mb-4 border-b border-black/10 pb-3">
-                <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold">
+                <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold shrink-0">
                   03
                 </span>
                 <div>
                   <h2 className="font-syne font-black text-lg uppercase tracking-tight text-dark">
                     Scan QR or Pay via UPI
                   </h2>
-                  <p className="text-[11px] text-dark/50">
-                    Payable Now: <strong className="text-black text-sm">{formatPrice(amountToPayNow)}</strong>{' '}
+                  <p className="text-[11px] text-dark/55">
+                    Payable Now: <strong className="text-black text-sm tabular-nums">{formatPrice(amountToPayNow)}</strong>{' '}
                     {paymentMode === 'cod' ? '(₹99 COD Advance Verification Fee)' : '(100% Full Payment)'}
                   </p>
                 </div>
@@ -880,9 +880,9 @@ export default function Checkout() {
                   <img
                     src={qrCodeUrl}
                     alt="Scan to Pay via UPI"
-                    className="w-48 h-48 sm:w-52 sm:h-52 object-contain"
+                    className="w-44 h-44 sm:w-52 sm:h-52 object-contain"
                   />
-                  <span className="font-mono text-[9px] uppercase tracking-widest text-dark/40 mt-1 text-center">
+                  <span className="font-mono text-[9px] uppercase tracking-widest text-dark/45 mt-1 text-center">
                     Accepts GPay • PhonePe • Paytm • CRED
                   </span>
                 </div>
@@ -890,20 +890,20 @@ export default function Checkout() {
                 {/* Details & Mobile Intent Links */}
                 <div className="flex-1 w-full space-y-4">
                   <div className="bg-[#f7f7f5] border border-black/10 p-3.5 space-y-1.5">
-                    <p className="text-[9px] uppercase tracking-wider text-dark/40">// OFFICIAL SYNDICATE UPI VPA</p>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm sm:text-base font-bold text-black tracking-wider">
+                    <p className="text-[9px] uppercase tracking-wider text-dark/45">// OFFICIAL SYNDICATE UPI VPA</p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-sm sm:text-base font-bold text-black tracking-wider break-all">
                         {MERCHANT_UPI_ID}
                       </span>
                       <button
                         type="button"
                         onClick={handleCopyUpi}
-                        className="bg-black text-white px-3 py-1 text-[10px] uppercase tracking-wider font-bold hover:bg-black/80 transition-colors"
+                        className="bg-black text-white px-3 min-h-[36px] text-[10px] uppercase tracking-wider font-bold hover:bg-black/80 transition-colors cursor-pointer shrink-0"
                       >
                         {copiedUpi ? '✓ Copied' : 'Copy UPI'}
                       </button>
                     </div>
-                    <div className="flex justify-between items-center text-[10px] text-dark/50 pt-1 border-t border-black/5">
+                    <div className="flex flex-wrap justify-between items-center gap-1 text-[10px] text-dark/55 pt-1 border-t border-black/5">
                       <span>Verified Payee: <strong className="text-dark">{MERCHANT_NAME}</strong></span>
                       <span>Ref Note: <strong className="text-dark">{orderRef}</strong></span>
                     </div>
@@ -917,25 +917,25 @@ export default function Checkout() {
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <a
                         href={upiPayload}
-                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 text-center font-bold tracking-wider uppercase transition-colors"
+                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 min-h-[44px] flex items-center justify-center text-center font-bold tracking-wider uppercase transition-colors"
                       >
                         ⚡ Google Pay
                       </a>
                       <a
                         href={upiPayload}
-                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 text-center font-bold tracking-wider uppercase transition-colors"
+                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 min-h-[44px] flex items-center justify-center text-center font-bold tracking-wider uppercase transition-colors"
                       >
                         ⚡ PhonePe
                       </a>
                       <a
                         href={upiPayload}
-                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 text-center font-bold tracking-wider uppercase transition-colors"
+                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 min-h-[44px] flex items-center justify-center text-center font-bold tracking-wider uppercase transition-colors"
                       >
                         ⚡ Paytm
                       </a>
                       <a
                         href={upiPayload}
-                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 text-center font-bold tracking-wider uppercase transition-colors"
+                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 min-h-[44px] flex items-center justify-center text-center font-bold tracking-wider uppercase transition-colors"
                       >
                         ⚡ Any UPI App
                       </a>
@@ -946,9 +946,9 @@ export default function Checkout() {
             </div>
 
             {/* Step 4: Submit 12-digit UPI Transaction ID / UTR */}
-            <div className="border border-black/15 p-6 sm:p-7 bg-[#fafafa]">
+            <div className="border border-black/15 p-4 sm:p-7 bg-[#fafafa]">
               <div className="flex items-center gap-3 mb-4 border-b border-black/10 pb-3">
-                <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold">
+                <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold shrink-0">
                   04
                 </span>
                 <div>
@@ -1044,7 +1044,7 @@ export default function Checkout() {
 
           {/* Right Column (5 cols): Order Summary & Allocation Review */}
           <div className="lg:col-span-5 font-mono">
-            <div className="border border-black/15 p-6 sm:p-7 bg-[#fafafa] sticky top-32 space-y-6">
+            <div className="border border-black/15 p-4 sm:p-7 bg-[#fafafa] lg:sticky lg:top-28 space-y-6">
               
               <div className="flex items-center justify-between border-b border-black/10 pb-4">
                 <h2 className="font-syne font-black text-lg uppercase tracking-tight text-dark">

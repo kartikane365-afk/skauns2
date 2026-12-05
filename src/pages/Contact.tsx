@@ -13,7 +13,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="bg-white text-dark min-h-screen pt-28 sm:pt-36 pb-24 relative overflow-hidden">
+    <div className="bg-white text-dark min-h-screen pt-20 sm:pt-32 pb-20 sm:pb-24 relative overflow-hidden">
       {/* Ghost background watermark */}
       <div className="absolute top-20 right-0 pointer-events-none select-none overflow-hidden">
         <span className="font-bebas text-[28vw] text-black/[0.02] leading-none whitespace-nowrap block">
@@ -21,7 +21,7 @@ export default function Contact() {
         </span>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 relative z-10">
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-10 relative z-10">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 font-mono text-[10px] sm:text-xs uppercase tracking-widest text-dark/40 mb-8">
           <Link to="/" className="hover:text-black">Home</Link>
@@ -92,30 +92,25 @@ export default function Contact() {
                     >
                       Instagram (@skauns.25) ↗
                     </a>
-                    {['TikTok', 'Twitter / X', 'Discord'].map((platform) => (
-                      <a
-                        key={platform}
-                        href="https://www.instagram.com/skauns.25"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-black uppercase tracking-wider text-[11px] underline underline-offset-4"
-                      >
-                        {platform}
-                      </a>
-                    ))}
+                    <a
+                      href="mailto:skauns.help@gmail.com"
+                      className="hover:text-black uppercase tracking-wider text-[11px] underline underline-offset-4"
+                    >
+                      Email Support ↗
+                    </a>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="mt-12 p-4 bg-[#fafafa] border border-black/10 font-mono text-[10px] text-dark/50 space-y-1">
+            <div className="mt-10 sm:mt-12 p-4 bg-[#fafafa] border border-black/10 font-mono text-[10px] text-dark/50 space-y-1">
               <p className="font-bold uppercase tracking-wider text-dark">✦ Discretion Policy</p>
               <p>All transactions, transmissions, and shipping data are encrypted under strict syndicate discretion.</p>
             </div>
           </div>
 
           {/* Right Column: Transmission Form */}
-          <div className="lg:col-span-7 bg-[#fafafa] border border-black/15 p-8 sm:p-12">
+          <div className="lg:col-span-7 bg-[#fafafa] border border-black/15 p-5 sm:p-10">
             {submitted ? (
               <div className="py-16 text-center font-mono">
                 <div className="w-16 h-16 rounded-full border-2 border-black flex items-center justify-center mx-auto mb-6 text-2xl font-bold">
