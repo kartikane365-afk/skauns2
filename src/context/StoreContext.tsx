@@ -18,12 +18,21 @@ import type { OrderDispatchData } from '../services/adminDispatcher';
 import { dbGet, dbSet, dbDelete } from '../utils/storeDb';
 import { firebaseDb, isFirebaseConfigured } from '../lib/firebase';
 import {
+  CLOUD_SECTION_ORDERS_CONFIG_DOC_ID,
+  CLOUD_TRENDING_CONFIG_DOC_ID,
+  buildFirestoreBannerPayload,
   buildFirestoreProductPayload,
+  buildSectionOrdersCloudMirrorPayload,
+  buildTrendingCloudMirrorPayload,
   deriveSectionOrdersFromCloudProducts,
+  extractSectionOrdersFromCloudProducts,
+  extractTrendingFromCloudProducts,
   isBrowserOnline,
   isFirestoreUnavailableError,
   mergeCloudProducts,
+  pickNewestCloudValue,
   type CloudProductRecord,
+  type TimestampedCloudValue,
 } from '../utils/firestoreResilience';
 import { sortCategoriesByCanonicalOrder } from '../utils/categoryHelper';
 import { useAuth } from './AuthContext';
@@ -100,6 +109,15 @@ export type OrderStatus = 'Pending Verification' | 'Verified & Dispatched' | 'De
 export interface OrderRecord extends OrderDispatchData {
   userId?: string;
   status: OrderStatus;
+}
+
+export interface CloudFullSyncResult {
+  success: boolean;
+  trendingSynced: boolean;
+  sectionOrdersSynced: boolean;
+  categoriesSynced: boolean;
+  customerOrdersSynced: number;
+  error?: string;
 }
 
 export const DEFAULT_CATEGORIES: CategoryConfig[] = [
@@ -516,6 +534,7 @@ interface StoreContextType {
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
   deleteOrder: (orderId: string) => void;
 
+  syncAllOrdersAndTrendingToCloud: () => Promise<CloudFullSyncResult>;
   syncDefaultsToCloud: () => Promise<void>;
   resetStoreToDefaults: () => Promise<void>;
 }
@@ -546,6 +565,31 @@ const TRENDING_LOCAL_KEY = 'skauns_trending_ids_v1';
 const SECTION_ORDERS_LOCAL_KEY = 'skauns_section_orders_v1';
 const DELETED_PRODUCTS_KEY = 'skauns_deleted_products_v1';
 const DELETED_CATEGORIES_KEY = 'skauns_deleted_categories_v1';
+const PENDING_CLOUD_SYNC_KEY = 'skauns_pending_cloud_sync_v1';
+
+interface PendingCloudSyncFlags {
+  trending?: boolean;
+  sectionOrders?: boolean;
+}
+
+function readPendingCloudSyncFlags(): PendingCloudSyncFlags {
+  try {
+    const raw = localStorage.getItem(PENDING_CLOUD_SYNC_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as PendingCloudSyncFlags;
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function savePendingCloudSyncFlags(flags: PendingCloudSyncFlags) {
+  try {
+    localStorage.setItem(PENDING_CLOUD_SYNC_KEY, JSON.stringify(flags));
+  } catch {
+    // Ignore
+  }
+}
 
 function readLocalTrendingIds(): string[] | null {
   try {
@@ -654,7 +698,7 @@ function stripUndefined<T extends Record<string, unknown>>(obj: T): Record<strin
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isFirebaseUserLoggedIn } = useAuth();
   const [products, setProducts] = useState<Product[]>(() => {
     const deleted = getLocalDeletedIds();
     return defaultProducts.filter((p) => !deleted.has(p.id));
@@ -683,7 +727,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     categories: false,
     banners: false,
     heroSlides: false,
+    trending: false,
+    sectionOrders: false,
   });
+  const didAutoPushRef = useRef(false);
 
   // ── 1. HYDRATE PUBLIC STOREFRONT (Instant IndexedDB cache + bounded one-shot Cloud Firestore sync) ──
   useEffect(() => {
@@ -774,6 +821,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (!active) return;
 
       let derivedOrdersFromProducts: SectionProductOrders = {};
+      let trendingMirrorFromProducts: TimestampedCloudValue<string[]> | null = null;
+      let sectionOrdersMirrorFromProducts: TimestampedCloudValue<SectionProductOrders> | null = null;
 
       if (productsRes.status === 'fulfilled') {
         const snap = productsRes.value;
@@ -784,6 +833,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         } else {
           cloudHasDocs.current.products = true;
           const cloudDocs = snap.docs.map((d) => d.data() as CloudProductRecord);
+          trendingMirrorFromProducts = extractTrendingFromCloudProducts(cloudDocs);
+          sectionOrdersMirrorFromProducts = extractSectionOrdersFromCloudProducts(cloudDocs);
           const merged = mergeCloudProducts(defaultProducts, cloudDocs, deletedIds);
           saveLocalDeletedIds(merged.deletedIds);
           setProducts(merged.products);
@@ -838,23 +889,37 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if (trendingRes.status === 'fulfilled') {
-        const snap = trendingRes.value;
-        if (snap.exists()) {
-          const data = snap.data() as { productIds?: unknown };
-          if (Array.isArray(data?.productIds)) {
-            const normalized = normalizeTrendingIds(data.productIds);
-            setTrendingIds(normalized);
-            saveLocalTrendingIds(normalized);
-            void dbSet(DB_KEYS.trending, normalized);
-            setTrendingCloudStatus('synced');
-          }
-        } else {
-          const localOverride = readLocalTrendingIds();
-          if (localOverride) setTrendingIds(localOverride);
+      // Resolve Trending list from BOTH `store_trending/featured` AND `store_products/__skauns_trending__`
+      let primaryTrending: TimestampedCloudValue<string[]> | null = null;
+      if (trendingRes.status === 'fulfilled' && trendingRes.value.exists()) {
+        const data = trendingRes.value.data() as { productIds?: unknown; updatedAt?: unknown };
+        if (Array.isArray(data?.productIds)) {
+          primaryTrending = {
+            value: normalizeTrendingIds(data.productIds),
+            updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : '',
+          };
         }
+      }
+
+      const resolvedCloudTrending = pickNewestCloudValue(primaryTrending, trendingMirrorFromProducts);
+      const pendingFlags = readPendingCloudSyncFlags();
+
+      if (resolvedCloudTrending) {
+        cloudHasDocs.current.trending = true;
+        if (!pendingFlags.trending) {
+          const normalized = normalizeTrendingIds(resolvedCloudTrending.value);
+          setTrendingIds(normalized);
+          saveLocalTrendingIds(normalized);
+          void dbSet(DB_KEYS.trending, normalized);
+        }
+        setTrendingCloudStatus('synced');
+      } else if (trendingRes.status === 'fulfilled' || productsRes.status === 'fulfilled') {
+        cloudHasDocs.current.trending = false;
+        const localOverride = readLocalTrendingIds();
+        if (localOverride) setTrendingIds(localOverride);
+        setTrendingCloudStatus('synced');
       } else {
-        const code = (trendingRes.reason as { code?: string })?.code;
+        const code = (trendingRes.status === 'rejected' ? (trendingRes.reason as { code?: string })?.code : '');
         if (code === 'permission-denied') {
           setTrendingCloudStatus('rules-pending');
         }
@@ -862,53 +927,56 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (localOverride) setTrendingIds(localOverride);
       }
 
-      if (sectionOrdersRes.status === 'fulfilled') {
-        const snap = sectionOrdersRes.value;
-        if (snap.empty) {
-          if (Object.keys(derivedOrdersFromProducts).length > 0) {
-            setSectionOrders(derivedOrdersFromProducts);
-            saveLocalSectionOrders(derivedOrdersFromProducts);
-            void dbSet(DB_KEYS.sectionOrders, derivedOrdersFromProducts);
-          } else {
-            const localOverride = readLocalSectionOrders();
-            if (localOverride) setSectionOrders(localOverride);
+      // Resolve All Category Section Orders from `store_section_orders`, `store_products/__skauns_section_orders__`, and `store_products.orderIndex`
+      let primarySectionOrders: TimestampedCloudValue<SectionProductOrders> | null = null;
+      if (sectionOrdersRes.status === 'fulfilled' && !sectionOrdersRes.value.empty) {
+        const cloudMap: SectionProductOrders = {};
+        let latestUpdatedAt = '';
+        sectionOrdersRes.value.docs.forEach((docSnap) => {
+          const data = docSnap.data() as { id?: unknown; productIds?: unknown; updatedAt?: unknown };
+          const catId = typeof data?.id === 'string' && data.id.trim() ? data.id.trim() : docSnap.id;
+          const normalized = normalizeSectionOrderIds(data?.productIds);
+          if (normalized.length > 0) {
+            cloudMap[catId] = normalized;
           }
-          setSectionOrdersCloudStatus('synced');
-        } else {
-          const cloudMap: SectionProductOrders = { ...derivedOrdersFromProducts };
-          snap.docs.forEach((docSnap) => {
-            const data = docSnap.data() as { id?: unknown; productIds?: unknown };
-            const catId = typeof data?.id === 'string' && data.id.trim() ? data.id.trim() : docSnap.id;
-            const normalized = normalizeSectionOrderIds(data?.productIds);
-            if (normalized.length > 0) {
-              cloudMap[catId] = normalized;
-            }
-          });
-          setSectionOrders(cloudMap);
-          saveLocalSectionOrders(cloudMap);
-          void dbSet(DB_KEYS.sectionOrders, cloudMap);
-          setSectionOrdersCloudStatus('synced');
+          if (typeof data?.updatedAt === 'string' && data.updatedAt > latestUpdatedAt) {
+            latestUpdatedAt = data.updatedAt;
+          }
+        });
+        if (Object.keys(cloudMap).length > 0) {
+          primarySectionOrders = { value: cloudMap, updatedAt: latestUpdatedAt };
         }
+      }
+
+      const newestExplicitSectionOrders = pickNewestCloudValue(
+        primarySectionOrders,
+        sectionOrdersMirrorFromProducts
+      );
+      const combinedCloudSectionOrders: SectionProductOrders = {
+        ...derivedOrdersFromProducts,
+        ...(newestExplicitSectionOrders?.value ?? {}),
+      };
+
+      if (Object.keys(combinedCloudSectionOrders).length > 0) {
+        cloudHasDocs.current.sectionOrders = true;
+        if (!pendingFlags.sectionOrders) {
+          setSectionOrders(combinedCloudSectionOrders);
+          saveLocalSectionOrders(combinedCloudSectionOrders);
+          void dbSet(DB_KEYS.sectionOrders, combinedCloudSectionOrders);
+        }
+        setSectionOrdersCloudStatus('synced');
+      } else if (sectionOrdersRes.status === 'fulfilled' || productsRes.status === 'fulfilled') {
+        cloudHasDocs.current.sectionOrders = false;
+        const localOverride = readLocalSectionOrders();
+        if (localOverride) setSectionOrders(localOverride);
+        setSectionOrdersCloudStatus('synced');
       } else {
-        // When `store_section_orders` rules aren't deployed yet, seamlessly use `store_products.orderIndex`
-        if (productsRes.status === 'fulfilled') {
-          if (Object.keys(derivedOrdersFromProducts).length > 0) {
-            setSectionOrders(derivedOrdersFromProducts);
-            saveLocalSectionOrders(derivedOrdersFromProducts);
-            void dbSet(DB_KEYS.sectionOrders, derivedOrdersFromProducts);
-          } else {
-            const localOverride = readLocalSectionOrders();
-            if (localOverride) setSectionOrders(localOverride);
-          }
-          setSectionOrdersCloudStatus('synced');
-        } else {
-          const code = (sectionOrdersRes.reason as { code?: string })?.code;
-          if (code === 'permission-denied') {
-            setSectionOrdersCloudStatus('rules-pending');
-          }
-          const localOverride = readLocalSectionOrders();
-          if (localOverride) setSectionOrders(localOverride);
+        const code = (sectionOrdersRes.status === 'rejected' ? (sectionOrdersRes.reason as { code?: string })?.code : '');
+        if (code === 'permission-denied') {
+          setSectionOrdersCloudStatus('rules-pending');
         }
+        const localOverride = readLocalSectionOrders();
+        if (localOverride) setSectionOrders(localOverride);
       }
 
       setIsHydrated(true);
@@ -1075,6 +1143,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setTrendingIds(nextTrending);
       saveLocalTrendingIds(nextTrending);
       void dbSet(DB_KEYS.trending, nextTrending);
+      if (isFirebaseConfigured && firebaseDb) {
+        const updatedAt = new Date().toISOString();
+        runCloudWrite(
+          setDoc(
+            doc(firebaseDb, FS_COLS.products, CLOUD_TRENDING_CONFIG_DOC_ID),
+            buildTrendingCloudMirrorPayload(nextTrending, updatedAt)
+          ),
+          'deleteProduct:trendingMirror'
+        );
+      }
     }
 
     if (prodToDelete && sectionOrders[prodToDelete.category]?.includes(id)) {
@@ -1085,6 +1163,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setSectionOrders(updatedMap);
       saveLocalSectionOrders(updatedMap);
       void dbSet(DB_KEYS.sectionOrders, updatedMap);
+      if (isFirebaseConfigured && firebaseDb) {
+        const mirrorPayload = buildSectionOrdersCloudMirrorPayload(updatedMap, new Date().toISOString());
+        if (mirrorPayload) {
+          runCloudWrite(
+            setDoc(doc(firebaseDb, FS_COLS.products, CLOUD_SECTION_ORDERS_CONFIG_DOC_ID), mirrorPayload),
+            'deleteProduct:sectionOrdersMirror'
+          );
+        }
+      }
     }
 
     // 3. Persist deletion to Cloud Firestore in the background with strictly valid tombstone payload
@@ -1286,6 +1373,62 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   };
 
   // ── TRENDING CURATION & SEQUENCE ──
+  const writeTrendingToCloud = useCallback(async (cleanIds: string[]): Promise<{ cloudSynced: boolean; error?: string }> => {
+    if (!isFirebaseConfigured || !firebaseDb) {
+      setTrendingCloudStatus('local');
+      return { cloudSynced: false };
+    }
+
+    const db = firebaseDb;
+    const updatedAt = new Date().toISOString();
+    const mirrorPayload = buildTrendingCloudMirrorPayload(cleanIds, updatedAt);
+
+    // Write to BOTH `store_trending/featured` (when new rules are published) AND
+    // `store_products/__skauns_trending__` (works immediately under existing `store_products` rules).
+    const [primaryRes, mirrorRes] = await Promise.allSettled([
+      setDoc(
+        doc(db, FS_COLS.trending, 'featured'),
+        {
+          id: 'featured',
+          productIds: cleanIds,
+          updatedAt,
+        },
+        { merge: true }
+      ),
+      setDoc(doc(db, FS_COLS.products, CLOUD_TRENDING_CONFIG_DOC_ID), mirrorPayload),
+    ]);
+
+    if (primaryRes.status === 'fulfilled' || mirrorRes.status === 'fulfilled') {
+      cloudHasDocs.current.trending = true;
+      const flags = readPendingCloudSyncFlags();
+      if (flags.trending) {
+        savePendingCloudSyncFlags({ ...flags, trending: false });
+      }
+      setTrendingCloudStatus('synced');
+      return { cloudSynced: true };
+    }
+
+    const reason = (mirrorRes.status === 'rejected' ? mirrorRes.reason : primaryRes.status === 'rejected' ? primaryRes.reason : null) as {
+      code?: string;
+      message?: string;
+    } | null;
+
+    savePendingCloudSyncFlags({ ...readPendingCloudSyncFlags(), trending: true });
+    if (reason?.code === 'permission-denied') {
+      setTrendingCloudStatus('rules-pending');
+      return {
+        cloudSynced: false,
+        error: 'Saved locally — sign in with your Master Admin account to sync to Cloud Firestore.',
+      };
+    }
+
+    setTrendingCloudStatus('local');
+    return {
+      cloudSynced: false,
+      error: reason?.message || 'Saved locally; will sync once connected to Cloud Firestore.',
+    };
+  }, []);
+
   const setTrendingOrder = async (
     nextIdsRaw: string[]
   ): Promise<{ success: boolean; cloudSynced: boolean; error?: string }> => {
@@ -1294,30 +1437,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     saveLocalTrendingIds(cleanIds);
     void dbSet(DB_KEYS.trending, cleanIds);
 
-    if (isFirebaseConfigured && firebaseDb) {
-      try {
-        await setDoc(
-          doc(firebaseDb, FS_COLS.trending, 'featured'),
-          {
-            id: 'featured',
-            productIds: cleanIds,
-            updatedAt: new Date().toISOString(),
-          },
-          { merge: true }
-        );
-        setTrendingCloudStatus('synced');
-        return { success: true, cloudSynced: true };
-      } catch (err: unknown) {
-        const code = (err as { code?: string })?.code;
-        if (code === 'permission-denied') {
-          setTrendingCloudStatus('rules-pending');
-        }
-        const msg = (err as { message?: string })?.message || 'Saved locally; deploy updated firestore.rules for cloud sync.';
-        return { success: true, cloudSynced: false, error: msg };
-      }
-    }
-    setTrendingCloudStatus('local');
-    return { success: true, cloudSynced: false };
+    const res = await writeTrendingToCloud(cleanIds);
+    return { success: true, cloudSynced: res.cloudSynced, error: res.error };
   };
 
   const toggleTrendingItem = (productId: string) => {
@@ -1358,13 +1479,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const catIds = nextMap[categoryId];
     if (isFirebaseConfigured && firebaseDb) {
       const db = firebaseDb;
+      const updatedAt = new Date().toISOString();
 
       const syncOrderViaStoreProducts = async () => {
         const orderedProducts =
           catIds && catIds.length > 0
             ? getOrderedCategoryProducts(categoryId, products, nextMap)
             : products.filter((p) => p.category === categoryId);
-        if (orderedProducts.length === 0) return;
 
         const batch = writeBatch(db);
         orderedProducts.forEach((prod, idx) => {
@@ -1373,47 +1494,61 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             buildFirestoreProductPayload(prod, idx)
           );
         });
+
+        const mirrorPayload = buildSectionOrdersCloudMirrorPayload(nextMap, updatedAt);
+        if (mirrorPayload) {
+          batch.set(doc(db, FS_COLS.products, CLOUD_SECTION_ORDERS_CONFIG_DOC_ID), mirrorPayload);
+        }
         await batch.commit();
       };
 
-      try {
-        if (!catIds || catIds.length === 0) {
-          await deleteDoc(doc(db, FS_COLS.sectionOrders, categoryId));
-        } else {
-          await setDoc(
-            doc(db, FS_COLS.sectionOrders, categoryId),
-            {
-              id: categoryId,
-              productIds: catIds,
-              updatedAt: new Date().toISOString(),
-            },
-            { merge: true }
-          );
+      const primaryPromise =
+        !catIds || catIds.length === 0
+          ? deleteDoc(doc(db, FS_COLS.sectionOrders, categoryId))
+          : setDoc(
+              doc(db, FS_COLS.sectionOrders, categoryId),
+              {
+                id: categoryId,
+                productIds: catIds,
+                updatedAt,
+              },
+              { merge: true }
+            );
+
+      const [primaryRes, productsMirrorRes] = await Promise.allSettled([
+        primaryPromise,
+        syncOrderViaStoreProducts(),
+      ]);
+
+      if (primaryRes.status === 'fulfilled' || productsMirrorRes.status === 'fulfilled') {
+        cloudHasDocs.current.sectionOrders = true;
+        const flags = readPendingCloudSyncFlags();
+        if (flags.sectionOrders) {
+          savePendingCloudSyncFlags({ ...flags, sectionOrders: false });
         }
-        // Keep store_products orderIndex aligned in background when possible
-        void syncOrderViaStoreProducts().catch(() => {});
         setSectionOrdersCloudStatus('synced');
         return { success: true, cloudSynced: true };
-      } catch {
-        // Fallback: persist full 1st, 2nd, 3rd... sequence directly onto `store_products.orderIndex`,
-        // which is already allowed by existing Firestore rules without requiring a rules redeploy.
-        try {
-          await syncOrderViaStoreProducts();
-          setSectionOrdersCloudStatus('synced');
-          return { success: true, cloudSynced: true };
-        } catch (fallbackErr: unknown) {
-          const code = (fallbackErr as { code?: string })?.code;
-          if (code === 'permission-denied') {
-            setSectionOrdersCloudStatus('rules-pending');
-          } else {
-            setSectionOrdersCloudStatus('local');
-          }
-          const msg =
-            (fallbackErr as { message?: string })?.message ||
-            'Saved locally on this browser. Sign in with the master admin Google account to sync across devices.';
-          return { success: true, cloudSynced: false, error: msg };
-        }
       }
+
+      const fallbackErr =
+        productsMirrorRes.status === 'rejected'
+          ? productsMirrorRes.reason
+          : primaryRes.status === 'rejected'
+          ? primaryRes.reason
+          : null;
+      const code = (fallbackErr as { code?: string })?.code;
+      savePendingCloudSyncFlags({ ...readPendingCloudSyncFlags(), sectionOrders: true });
+      if (code === 'permission-denied') {
+        setSectionOrdersCloudStatus('rules-pending');
+      } else {
+        setSectionOrdersCloudStatus('local');
+      }
+      const msg =
+        code === 'permission-denied'
+          ? 'Saved locally — sign in with your Master Admin account to sync to Cloud Firestore.'
+          : (fallbackErr as { message?: string })?.message ||
+            'Saved locally on this browser. Sign in with the Master Admin account to sync across devices.';
+      return { success: true, cloudSynced: false, error: msg };
     }
     setSectionOrdersCloudStatus('local');
     return { success: true, cloudSynced: false };
@@ -1505,13 +1640,189 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const syncAllOrdersAndTrendingToCloud = useCallback(async (): Promise<CloudFullSyncResult> => {
+    if (!isFirebaseConfigured || !firebaseDb) {
+      return {
+        success: false,
+        trendingSynced: false,
+        sectionOrdersSynced: false,
+        categoriesSynced: false,
+        customerOrdersSynced: 0,
+        error: 'Cloud Firestore is not configured.',
+      };
+    }
+
+    const db = firebaseDb;
+    const updatedAt = new Date().toISOString();
+    let trendingSynced = false;
+    let sectionOrdersSynced = false;
+    let categoriesSynced = false;
+    let customerOrdersSynced = 0;
+    let firstError: string | undefined;
+
+    // 1. Sync Trending List (`store_trending/featured` + `store_products/__skauns_trending__`)
+    const trendingRes = await writeTrendingToCloud(normalizeTrendingIds(trendingIds));
+    trendingSynced = trendingRes.cloudSynced;
+    if (!trendingSynced && trendingRes.error) {
+      firstError = trendingRes.error;
+    }
+
+    // 2. Sync ALL Category Display Orders (`store_products.orderIndex` + `__skauns_section_orders__` + `store_section_orders`)
+    const fullSectionOrdersMap: SectionProductOrders = {};
+    categories.forEach((cat) => {
+      const ordered = getOrderedCategoryProducts(cat.id, products, sectionOrders);
+      if (ordered.length > 0) {
+        fullSectionOrdersMap[cat.id] = ordered.map((p) => p.id);
+      }
+    });
+
+    const sectionMirrorTask = async () => {
+      const batch = writeBatch(db);
+      categories.forEach((cat) => {
+        const ordered = getOrderedCategoryProducts(cat.id, products, sectionOrders);
+        ordered.forEach((prod, idx) => {
+          batch.set(doc(db, FS_COLS.products, prod.id), buildFirestoreProductPayload(prod, idx));
+        });
+      });
+      // Also write any products belonging to unlisted categories
+      const listedCatIds = new Set(categories.map((c) => c.id));
+      products.forEach((prod, idx) => {
+        if (!listedCatIds.has(prod.category)) {
+          batch.set(doc(db, FS_COLS.products, prod.id), buildFirestoreProductPayload(prod, idx));
+        }
+      });
+      const mirrorPayload = buildSectionOrdersCloudMirrorPayload(fullSectionOrdersMap, updatedAt);
+      if (mirrorPayload) {
+        batch.set(doc(db, FS_COLS.products, CLOUD_SECTION_ORDERS_CONFIG_DOC_ID), mirrorPayload);
+      }
+      await batch.commit();
+    };
+
+    const dedicatedSectionOrdersTask = async () => {
+      const batch = writeBatch(db);
+      Object.entries(fullSectionOrdersMap).forEach(([catId, ids]) => {
+        batch.set(
+          doc(db, FS_COLS.sectionOrders, catId),
+          { id: catId, productIds: ids, updatedAt },
+          { merge: true }
+        );
+      });
+      await batch.commit();
+    };
+
+    const [mirrorSecRes, dedicatedSecRes] = await Promise.allSettled([
+      sectionMirrorTask(),
+      dedicatedSectionOrdersTask(),
+    ]);
+    if (mirrorSecRes.status === 'fulfilled' || dedicatedSecRes.status === 'fulfilled') {
+      sectionOrdersSynced = true;
+      cloudHasDocs.current.sectionOrders = true;
+      setSectionOrdersCloudStatus('synced');
+      savePendingCloudSyncFlags({ ...readPendingCloudSyncFlags(), sectionOrders: false });
+    } else {
+      const err = (mirrorSecRes.reason || dedicatedSecRes.reason) as { code?: string; message?: string } | undefined;
+      if (err?.code === 'permission-denied') {
+        setSectionOrdersCloudStatus('rules-pending');
+        firstError = firstError || 'Sign in with your Master Admin account to sync to Cloud Firestore.';
+      } else {
+        firstError = firstError || err?.message || 'Failed to sync category orders to Cloud Firestore.';
+      }
+    }
+
+    // 3. Sync Category sequence (`Waffle -> Distressed Boxy Hoodie -> Hoodie -> Jogger -> Boxy Tees`)
+    try {
+      await batchWriteCollection(FS_COLS.categories, categories);
+      categoriesSynced = true;
+      cloudHasDocs.current.categories = true;
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      if (!firstError) {
+        firstError =
+          code === 'permission-denied'
+            ? 'Sign in with your Master Admin account to sync to Cloud Firestore.'
+            : (err as { message?: string })?.message || 'Category order sync failed.';
+      }
+    }
+
+    // 4. Sync any local-only customer orders from IndexedDB into `store_orders`
+    try {
+      const cachedOrders = await dbGet<OrderRecord[]>(DB_KEYS.orders);
+      const localOrders = Array.isArray(cachedOrders) ? cachedOrders : [];
+      if (localOrders.length > 0 && isAdmin && isFirebaseUserLoggedIn) {
+        const existingSnap = await getDocs(query(collection(db, FS_COLS.orders), limit(250)));
+        const existingIds = new Set(existingSnap.docs.map((d) => d.id));
+        const missingOrders = localOrders.filter((ord) => ord.orderId && !existingIds.has(ord.orderId));
+        for (const ord of missingOrders) {
+          try {
+            await setDoc(doc(db, FS_COLS.orders, ord.orderId), stripUndefined({ ...ord }), { merge: true });
+            customerOrdersSynced += 1;
+          } catch {
+            // Skip orders that don't pass create ownership rules
+          }
+        }
+      }
+    } catch {
+      // Non-fatal: orders subscription remains active
+    }
+
+    return {
+      success: trendingSynced && sectionOrdersSynced && categoriesSynced,
+      trendingSynced,
+      sectionOrdersSynced,
+      categoriesSynced,
+      customerOrdersSynced,
+      error: firstError,
+    };
+  }, [
+    batchWriteCollection,
+    categories,
+    isAdmin,
+    isFirebaseUserLoggedIn,
+    products,
+    sectionOrders,
+    trendingIds,
+    writeTrendingToCloud,
+  ]);
+
+  // ── 3. AUTO-PUSH PENDING LOCAL TRENDING / CATEGORY ORDERS WHEN MASTER ADMIN AUTHENTICATES ──
+  useEffect(() => {
+    if (!isHydrated || !isFirebaseConfigured || !firebaseDb) return;
+    if (!isAdmin || !isFirebaseUserLoggedIn) return;
+    if (didAutoPushRef.current) return;
+
+    const pending = readPendingCloudSyncFlags();
+    const hasLocalCustomTrending =
+      pending.trending || (!cloudHasDocs.current.trending && Boolean(readLocalTrendingIds()?.length));
+    const hasLocalCustomOrders =
+      pending.sectionOrders ||
+      (!cloudHasDocs.current.sectionOrders && Object.keys(readLocalSectionOrders() ?? {}).length > 0);
+
+    if (hasLocalCustomTrending || hasLocalCustomOrders) {
+      didAutoPushRef.current = true;
+      void syncAllOrdersAndTrendingToCloud();
+    }
+  }, [isHydrated, isAdmin, isFirebaseUserLoggedIn, syncAllOrdersAndTrendingToCloud]);
+
   const syncDefaultsToCloud = async () => {
     if (!isFirebaseConfigured || !firebaseDb) return;
+    const db = firebaseDb;
+
+    const productsBatch = writeBatch(db);
+    defaultProducts.forEach((p, idx) => {
+      productsBatch.set(doc(db, FS_COLS.products, p.id), buildFirestoreProductPayload(p, idx));
+    });
+
+    const bannersBatch = writeBatch(db);
+    DEFAULT_SECTION_BANNERS.forEach((b, idx) => {
+      bannersBatch.set(doc(db, FS_COLS.banners, b.id), buildFirestoreBannerPayload(b, idx));
+    });
+
     await Promise.all([
-      batchWriteCollection(FS_COLS.products, defaultProducts),
+      productsBatch.commit(),
       batchWriteCollection(FS_COLS.categories, DEFAULT_CATEGORIES),
-      batchWriteCollection(FS_COLS.banners, DEFAULT_SECTION_BANNERS),
+      bannersBatch.commit(),
       batchWriteCollection(FS_COLS.heroSlides, DEFAULT_HERO_SLIDES),
+      writeTrendingToCloud(normalizeTrendingIds(trendingIds)),
     ]);
   };
 
@@ -1519,6 +1830,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.removeItem(DELETED_PRODUCTS_KEY);
       localStorage.removeItem(DELETED_CATEGORIES_KEY);
+      localStorage.removeItem(PENDING_CLOUD_SYNC_KEY);
     } catch {
       // Ignore
     }
@@ -1586,6 +1898,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         recordOrder,
         updateOrderStatus,
         deleteOrder,
+        syncAllOrdersAndTrendingToCloud,
         syncDefaultsToCloud,
         resetStoreToDefaults,
       }}

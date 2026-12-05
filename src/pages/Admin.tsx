@@ -47,6 +47,7 @@ export default function Admin() {
     setSectionFirstItem,
     updateOrderStatus,
     deleteOrder,
+    syncAllOrdersAndTrendingToCloud,
     syncDefaultsToCloud,
     resetStoreToDefaults,
   } = useStore();
@@ -57,10 +58,30 @@ export default function Admin() {
   const [viewingScreenshot, setViewingScreenshot] = useState<string | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<ConfirmDialogRequest | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
+  const [syncingAllCloud, setSyncingAllCloud] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2800);
+  };
+
+  const handleSyncTrendingAndOrders = async () => {
+    if (syncingAllCloud) return;
+    setSyncingAllCloud(true);
+    try {
+      const res = await syncAllOrdersAndTrendingToCloud();
+      if (res.success) {
+        const extra =
+          res.customerOrdersSynced > 0
+            ? ` + ${res.customerOrdersSynced} customer order(s)`
+            : '';
+        showToast(`Synced Trending list, all category orders & sequence${extra} to Cloud Firestore!`);
+      } else {
+        showToast(res.error || 'Sign in with your Master Admin account to sync to Cloud Firestore.');
+      }
+    } finally {
+      setSyncingAllCloud(false);
+    }
   };
 
   const handleExecuteConfirm = async () => {
@@ -528,6 +549,16 @@ export default function Admin() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+            {isCloudSynced && (
+              <button
+                type="button"
+                disabled={syncingAllCloud}
+                onClick={() => void handleSyncTrendingAndOrders()}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 uppercase tracking-wider font-bold transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {syncingAllCloud ? 'Syncing Cloud…' : '☁ Sync Trending & Orders'}
+              </button>
+            )}
             <Link
               to="/"
               className="border border-white/30 hover:bg-white hover:text-black px-4 py-2.5 uppercase tracking-wider font-bold transition-colors"
@@ -1893,15 +1924,26 @@ export default function Admin() {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {isCloudSynced && (
-                    <button
-                      onClick={async () => {
-                        await syncDefaultsToCloud();
-                        showToast('Synced default catalog & banners to Cloud Firestore');
-                      }}
-                      className="bg-black text-white hover:bg-black/85 px-5 py-2.5 uppercase font-bold transition-colors"
-                    >
-                      Sync Catalog to Cloud
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        disabled={syncingAllCloud}
+                        onClick={() => void handleSyncTrendingAndOrders()}
+                        className="bg-emerald-700 text-white hover:bg-emerald-800 px-5 py-2.5 uppercase font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                      >
+                        {syncingAllCloud ? 'Syncing…' : '☁ Sync Trending & All Orders to Cloud'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await syncDefaultsToCloud();
+                          showToast('Synced default catalog & banners to Cloud Firestore');
+                        }}
+                        className="bg-black text-white hover:bg-black/85 px-5 py-2.5 uppercase font-bold transition-colors cursor-pointer"
+                      >
+                        Sync Catalog to Cloud
+                      </button>
+                    </>
                   )}
                   <button
                     type="button"

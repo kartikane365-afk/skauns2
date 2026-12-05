@@ -20,6 +20,7 @@ export function AdminSectionLeadManager({ onToast, compact = false }: AdminSecti
     moveSectionItem,
     reorderSectionItem,
     resetSectionOrder,
+    syncAllOrdersAndTrendingToCloud,
   } = useStore();
 
   // In full mode, default the 1st category open immediately so full 1st/2nd/3rd ordering is one glance away.
@@ -32,6 +33,22 @@ export function AdminSectionLeadManager({ onToast, compact = false }: AdminSecti
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   const [savingOrder, setSavingOrder] = useState(false);
+  const [syncingAllCloud, setSyncingAllCloud] = useState(false);
+
+  const handleSyncAllCloud = async () => {
+    if (syncingAllCloud) return;
+    setSyncingAllCloud(true);
+    try {
+      const res = await syncAllOrdersAndTrendingToCloud();
+      if (res.success) {
+        onToast('Synced Trending list & all category orders to Cloud Firestore!');
+      } else {
+        onToast(res.error || 'Sign in with your Master Admin account to sync to Cloud Firestore.');
+      }
+    } finally {
+      setSyncingAllCloud(false);
+    }
+  };
 
   const reportResult = (label: string, res: { cloudSynced: boolean; error?: string }) => {
     if (res.cloudSynced) {
@@ -471,7 +488,17 @@ export function AdminSectionLeadManager({ onToast, compact = false }: AdminSecti
               Complete Category Order Manager
             </h3>
           </div>
-          {statusBadge}
+          <div className="flex flex-wrap items-center gap-2">
+            {statusBadge}
+            <button
+              type="button"
+              disabled={syncingAllCloud}
+              onClick={() => void handleSyncAllCloud()}
+              className="bg-emerald-700 text-white px-3 py-1.5 text-[10px] uppercase font-bold tracking-wider hover:bg-emerald-800 transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {syncingAllCloud ? 'Syncing…' : '☁ Sync All Orders to Cloud'}
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -553,12 +580,22 @@ export function AdminSectionLeadManager({ onToast, compact = false }: AdminSecti
           </p>
         </div>
 
-        <Link
-          to="/"
-          className="border border-black px-3.5 py-2 uppercase font-bold text-[10px] tracking-wider hover:bg-black hover:text-white transition-colors self-start sm:self-auto whitespace-nowrap"
-        >
-          View Live Sections ↗
-        </Link>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            disabled={syncingAllCloud}
+            onClick={() => void handleSyncAllCloud()}
+            className="bg-emerald-700 text-white border border-emerald-800 px-3.5 py-2 uppercase font-bold text-[10px] tracking-wider hover:bg-emerald-800 transition-colors disabled:opacity-50 whitespace-nowrap cursor-pointer"
+          >
+            {syncingAllCloud ? 'Syncing…' : '☁ Sync All Orders & Trending'}
+          </button>
+          <Link
+            to="/"
+            className="border border-black px-3.5 py-2 uppercase font-bold text-[10px] tracking-wider hover:bg-black hover:text-white transition-colors whitespace-nowrap"
+          >
+            View Live Sections ↗
+          </Link>
+        </div>
       </div>
 
       {/* Category Selector Tabs */}

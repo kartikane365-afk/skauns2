@@ -1,8 +1,43 @@
 import type { Product } from '../data/products';
 
+export const CLOUD_TRENDING_CONFIG_DOC_ID = '__skauns_trending__';
+export const CLOUD_SECTION_ORDERS_CONFIG_DOC_ID = '__skauns_section_orders__';
+export const SYSTEM_TRENDING_TAG = '__SYSTEM_TRENDING__';
+export const SYSTEM_SECTION_ORDERS_TAG = '__SYSTEM_SECTION_ORDERS__';
+export const SYSTEM_CONFIG_CATEGORY = '__CONFIG__';
+
 export interface CloudProductRecord extends Product {
   orderIndex?: number;
   isDeleted?: boolean;
+}
+
+export interface TimestampedCloudValue<T> {
+  value: T;
+  updatedAt: string;
+}
+
+/**
+ * Returns true if a `store_products` document is an internal SKAUNS cloud-sync
+ * metadata mirror (such as Trending list or Section Orders) and must never appear
+ * as a customer-facing catalog product.
+ */
+export function isSystemConfigProduct(docItem: Partial<CloudProductRecord> | null | undefined): boolean {
+  if (!docItem) return false;
+  if (
+    docItem.id === CLOUD_TRENDING_CONFIG_DOC_ID ||
+    docItem.id === CLOUD_SECTION_ORDERS_CONFIG_DOC_ID ||
+    (typeof docItem.id === 'string' && docItem.id.startsWith('__skauns_'))
+  ) {
+    return true;
+  }
+  if (
+    docItem.tag === SYSTEM_TRENDING_TAG ||
+    docItem.tag === SYSTEM_SECTION_ORDERS_TAG ||
+    docItem.category === SYSTEM_CONFIG_CATEGORY
+  ) {
+    return true;
+  }
+  return false;
 }
 
 /**
@@ -51,7 +86,8 @@ export function isBrowserOnline(nav: { onLine?: boolean } | undefined = typeof n
 
 /**
  * Merges static repository products with cloud Firestore overrides while
- * honoring deletion tombstones (`tag === '__DELETED__'` or `isDeleted === true`).
+ * honoring deletion tombstones (`tag === '__DELETED__'` or `isDeleted === true`)
+ * and excluding internal system config mirror docs.
  */
 export function mergeCloudProducts(
   defaultProducts: Product[],
@@ -59,7 +95,8 @@ export function mergeCloudProducts(
   existingDeletedIds: Set<string>
 ): { products: Product[]; deletedIds: Set<string> } {
   const deletedIds = new Set<string>(existingDeletedIds);
-  const sortedCloud = [...cloudDocs].sort(
+  const visibleCloudDocs = cloudDocs.filter((item) => !isSystemConfigProduct(item));
+  const sortedCloud = [...visibleCloudDocs].sort(
     (a, b) => (a.orderIndex ?? 9999) - (b.orderIndex ?? 9999)
   );
 
@@ -131,6 +168,207 @@ export function buildFirestoreProductPayload(
 }
 
 /**
+ * Builds a strict `store_banners` Firestore document payload compatible with
+ * the base `isValidBanner` validator in `firestore.rules`.
+ */
+export function buildFirestoreBannerPayload(
+  banner: {
+    id: string;
+    categoryId: string;
+    title: string;
+    categoryName: string;
+    gsm: string;
+    coolLine: string;
+    image: string;
+    objectPosition: string;
+  },
+  orderIndex: number
+): Record<string, unknown> {
+  return {
+    id: banner.id,
+    categoryId: banner.categoryId,
+    title: banner.title,
+    categoryName: banner.categoryName ?? '',
+    gsm: banner.gsm ?? '',
+    coolLine: banner.coolLine ?? '',
+    image: banner.image,
+    objectPosition: banner.objectPosition ?? 'object-center',
+    orderIndex: Math.max(0, Math.min(100000, Math.floor(orderIndex))),
+  };
+}
+
+/**
+ * Builds a strictly `isValidProduct`-compliant mirror document inside `store_products`
+ * storing the curated Trending product ID list so Trending syncs to Cloud Firestore
+ * immediately under existing `store_products` security rules.
+ */
+export function buildTrendingCloudMirrorPayload(
+  productIds: string[],
+  updatedAt: string = new Date().toISOString()
+): Record<string, unknown> {
+  const cleanIds: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of productIds) {
+    if (typeof raw !== 'string') continue;
+    const trimmed = raw.trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    cleanIds.push(trimmed);
+    if (cleanIds.length >= 100) break;
+  }
+
+  // Respect `isValidString(data.description, 1, 5000)` strictly
+  let serialized = JSON.stringify({ v: 1, productIds: cleanIds, updatedAt });
+  while (serialized.length > 4900 && cleanIds.length > 0) {
+    cleanIds.pop();
+    serialized = JSON.stringify({ v: 1, productIds: cleanIds, updatedAt });
+  }
+
+  return {
+    id: CLOUD_TRENDING_CONFIG_DOC_ID,
+    name: '__SKAUNS_TRENDING_CONFIG__',
+    price: 0,
+    image: '/logo.png',
+    images: ['/logo.png'],
+    description: serialized,
+    category: SYSTEM_CONFIG_CATEGORY,
+    sizes: ['CONFIG'],
+    color: SYSTEM_CONFIG_CATEGORY,
+    tag: SYSTEM_TRENDING_TAG,
+    orderIndex: 99999,
+  };
+}
+
+/**
+ * Extracts the curated Trending product IDs from a `store_products` snapshot if the
+ * `__skauns_trending__` mirror document exists.
+ */
+export function extractTrendingFromCloudProducts(
+  cloudDocs: CloudProductRecord[]
+): TimestampedCloudValue<string[]> | null {
+  const docItem = cloudDocs.find(
+    (d) => d.id === CLOUD_TRENDING_CONFIG_DOC_ID || d.tag === SYSTEM_TRENDING_TAG
+  );
+  if (!docItem || typeof docItem.description !== 'string') return null;
+
+  try {
+    const parsed = JSON.parse(docItem.description) as {
+      productIds?: unknown;
+      updatedAt?: unknown;
+    };
+    if (!Array.isArray(parsed?.productIds)) return null;
+    const clean = parsed.productIds
+      .filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+      .map((id) => id.trim());
+    const updatedAt = typeof parsed.updatedAt === 'string' ? parsed.updatedAt : '';
+    return { value: clean, updatedAt };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Builds a strictly `isValidProduct`-compliant mirror document inside `store_products`
+ * storing all per-category display sequences when the JSON fits under 4900 chars.
+ * Returns `null` if the map exceeds 4900 chars (per-product `orderIndex` still stores full order).
+ */
+export function buildSectionOrdersCloudMirrorPayload(
+  sectionOrders: Record<string, string[]>,
+  updatedAt: string = new Date().toISOString()
+): Record<string, unknown> | null {
+  const cleanMap: Record<string, string[]> = {};
+  for (const [rawCat, ids] of Object.entries(sectionOrders)) {
+    const cat = rawCat.trim();
+    if (!cat || !Array.isArray(ids)) continue;
+    const seen = new Set<string>();
+    const cleanIds: string[] = [];
+    for (const rawId of ids) {
+      if (typeof rawId !== 'string') continue;
+      const trimmed = rawId.trim();
+      if (!trimmed || seen.has(trimmed)) continue;
+      seen.add(trimmed);
+      cleanIds.push(trimmed);
+    }
+    if (cleanIds.length > 0) {
+      cleanMap[cat] = cleanIds;
+    }
+  }
+
+  const serialized = JSON.stringify({ v: 1, sectionOrders: cleanMap, updatedAt });
+  if (serialized.length > 4900) {
+    return null;
+  }
+
+  return {
+    id: CLOUD_SECTION_ORDERS_CONFIG_DOC_ID,
+    name: '__SKAUNS_SECTION_ORDERS_CONFIG__',
+    price: 0,
+    image: '/logo.png',
+    images: ['/logo.png'],
+    description: serialized,
+    category: SYSTEM_CONFIG_CATEGORY,
+    sizes: ['CONFIG'],
+    color: SYSTEM_CONFIG_CATEGORY,
+    tag: SYSTEM_SECTION_ORDERS_TAG,
+    orderIndex: 99998,
+  };
+}
+
+/**
+ * Extracts per-category section orders from the `__skauns_section_orders__` mirror doc
+ * inside `store_products`, if present.
+ */
+export function extractSectionOrdersFromCloudProducts(
+  cloudDocs: CloudProductRecord[]
+): TimestampedCloudValue<Record<string, string[]>> | null {
+  const docItem = cloudDocs.find(
+    (d) => d.id === CLOUD_SECTION_ORDERS_CONFIG_DOC_ID || d.tag === SYSTEM_SECTION_ORDERS_TAG
+  );
+  if (!docItem || typeof docItem.description !== 'string') return null;
+
+  try {
+    const parsed = JSON.parse(docItem.description) as {
+      sectionOrders?: unknown;
+      updatedAt?: unknown;
+    };
+    if (!parsed?.sectionOrders || typeof parsed.sectionOrders !== 'object' || Array.isArray(parsed.sectionOrders)) {
+      return null;
+    }
+    const cleanMap: Record<string, string[]> = {};
+    for (const [k, v] of Object.entries(parsed.sectionOrders as Record<string, unknown>)) {
+      const cat = k.trim();
+      if (!cat || !Array.isArray(v)) continue;
+      const cleanIds = v
+        .filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+        .map((id) => id.trim());
+      if (cleanIds.length > 0) {
+        cleanMap[cat] = cleanIds;
+      }
+    }
+    const updatedAt = typeof parsed.updatedAt === 'string' ? parsed.updatedAt : '';
+    return { value: cleanMap, updatedAt };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Picks the fresher of two optional timestamped cloud values.
+ * If only one exists, returns it; if both exist, compares ISO `updatedAt` strings.
+ */
+export function pickNewestCloudValue<T>(
+  primary: TimestampedCloudValue<T> | null,
+  mirror: TimestampedCloudValue<T> | null
+): TimestampedCloudValue<T> | null {
+  if (primary && !mirror) return primary;
+  if (!primary && mirror) return mirror;
+  if (!primary && !mirror) return null;
+  if (!primary!.updatedAt && mirror!.updatedAt) return mirror;
+  if (primary!.updatedAt && !mirror!.updatedAt) return primary;
+  return mirror!.updatedAt > primary!.updatedAt ? mirror : primary;
+}
+
+/**
  * Derives per-category product sequences from `store_products` documents that carry
  * explicit numeric `orderIndex` values. Allows full category ordering to sync via
  * Cloud Firestore even when `store_section_orders` rules have not been published yet.
@@ -148,6 +386,7 @@ export function deriveSectionOrdersFromCloudProducts(
 
   const orderedCloudByCat = new Map<string, CloudProductRecord[]>();
   for (const docItem of cloudDocs) {
+    if (isSystemConfigProduct(docItem)) continue;
     if (docItem.tag === '__DELETED__' || docItem.isDeleted) continue;
     if (typeof docItem.orderIndex !== 'number' || !Number.isFinite(docItem.orderIndex)) continue;
     if (!docItem.category || !docItem.id) continue;

@@ -1,11 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CLOUD_SECTION_ORDERS_CONFIG_DOC_ID,
+  CLOUD_TRENDING_CONFIG_DOC_ID,
+  buildFirestoreBannerPayload,
   buildFirestoreProductPayload,
+  buildSectionOrdersCloudMirrorPayload,
+  buildTrendingCloudMirrorPayload,
   deriveSectionOrdersFromCloudProducts,
+  extractSectionOrdersFromCloudProducts,
+  extractTrendingFromCloudProducts,
   isBrowserOnline,
   isFirestoreUnavailableError,
+  isSystemConfigProduct,
   mergeCloudProducts,
+  pickNewestCloudValue,
+  type CloudProductRecord,
 } from './firestoreResilience';
 import type { Product } from '../data/products';
 
@@ -52,12 +62,20 @@ test('isBrowserOnline respects navigator.onLine and defaults to true when unavai
   assert.equal(isBrowserOnline({}), true);
 });
 
-test('mergeCloudProducts merges overrides, preserves order, and honors deletion tombstones', () => {
+test('mergeCloudProducts merges overrides, preserves order, honors tombstones, and hides system config docs', () => {
   const defaults = [makeProduct('a', { price: 1099 }), makeProduct('b'), makeProduct('c')];
+  const trendingMirror = buildTrendingCloudMirrorPayload(['a'], '2026-12-05T10:00:00.000Z') as unknown as CloudProductRecord;
+  const sectionMirror = buildSectionOrdersCloudMirrorPayload(
+    { Waffles: ['a'] },
+    '2026-12-05T10:00:00.000Z'
+  ) as unknown as CloudProductRecord;
+
   const cloud = [
     { ...makeProduct('a', { price: 1499 }), orderIndex: 1 },
     { ...makeProduct('b', { tag: '__DELETED__' }), orderIndex: 2 },
     { ...makeProduct('d', { name: 'Cloud Only' }), orderIndex: 0 },
+    trendingMirror,
+    sectionMirror,
   ];
 
   const { products, deletedIds } = mergeCloudProducts(defaults, cloud, new Set(['c']));
@@ -68,6 +86,7 @@ test('mergeCloudProducts merges overrides, preserves order, and honors deletion 
     products.map((p) => p.id),
     ['a', 'd']
   );
+  assert.equal(products.some((p) => isSystemConfigProduct(p)), false);
   assert.equal(products.find((p) => p.id === 'a')?.price, 1499);
   assert.equal(products.find((p) => p.id === 'd')?.name, 'Cloud Only');
 });
@@ -97,4 +116,95 @@ test('buildFirestoreProductPayload produces strictly valid store_products fields
   assert.equal(payload.orderIndex, 2);
   assert.deepEqual(payload.images, ['/img/t1.png']);
   assert.equal('extraField' in payload, false);
+});
+
+test('trending cloud mirror builds strictly valid store_products doc and round-trips cleanly', () => {
+  const payload = buildTrendingCloudMirrorPayload(
+    ['waffle-1', 'hoodie-2', 'waffle-1', '  jogger-3  '],
+    '2026-12-05T12:00:00.000Z'
+  );
+  assert.equal(payload.id, CLOUD_TRENDING_CONFIG_DOC_ID);
+  assert.equal(payload.price, 0);
+  assert.equal(payload.image, '/logo.png');
+  assert.deepEqual(payload.images, ['/logo.png']);
+  assert.equal(typeof payload.description, 'string');
+  assert.equal((payload.description as string).length <= 5000, true);
+
+  const allowedKeys = new Set([
+    'id', 'name', 'price', 'image', 'images', 'description',
+    'category', 'sizes', 'color', 'tag', 'orderIndex',
+  ]);
+  for (const key of Object.keys(payload)) {
+    assert.equal(allowedKeys.has(key), true, `Unexpected field ${key}`);
+  }
+
+  const extracted = extractTrendingFromCloudProducts([
+    makeProduct('waffle-1'),
+    payload as unknown as CloudProductRecord,
+  ]);
+  assert.deepEqual(extracted, {
+    value: ['waffle-1', 'hoodie-2', 'jogger-3'],
+    updatedAt: '2026-12-05T12:00:00.000Z',
+  });
+});
+
+test('section orders cloud mirror builds strictly valid store_products doc and round-trips cleanly', () => {
+  const payload = buildSectionOrdersCloudMirrorPayload(
+    {
+      Waffles: ['w2', 'w1', 'w2'],
+      'Distressed Boxy Hoodie': ['d1', 'd3', 'd2'],
+    },
+    '2026-12-05T12:30:00.000Z'
+  );
+  assert.ok(payload);
+  assert.equal(payload.id, CLOUD_SECTION_ORDERS_CONFIG_DOC_ID);
+
+  const extracted = extractSectionOrdersFromCloudProducts([
+    makeProduct('w1'),
+    payload as unknown as CloudProductRecord,
+  ]);
+  assert.deepEqual(extracted, {
+    value: {
+      Waffles: ['w2', 'w1'],
+      'Distressed Boxy Hoodie': ['d1', 'd3', 'd2'],
+    },
+    updatedAt: '2026-12-05T12:30:00.000Z',
+  });
+});
+
+test('pickNewestCloudValue selects the freshest timestamped source', () => {
+  const older = { value: ['a'], updatedAt: '2026-12-05T09:00:00.000Z' };
+  const newer = { value: ['b'], updatedAt: '2026-12-05T11:00:00.000Z' };
+  assert.deepEqual(pickNewestCloudValue(older, newer), newer);
+  assert.deepEqual(pickNewestCloudValue(newer, older), newer);
+  assert.deepEqual(pickNewestCloudValue(null, older), older);
+  assert.deepEqual(pickNewestCloudValue(older, null), older);
+  assert.equal(pickNewestCloudValue(null, null), null);
+});
+
+test('buildFirestoreBannerPayload restricts fields to base isValidBanner schema', () => {
+  const payload = buildFirestoreBannerPayload(
+    {
+      id: 'banner-waffles',
+      categoryId: 'Waffles',
+      title: 'WAFFLE',
+      categoryName: 'Cotton Blend Knit',
+      gsm: '240 GSM',
+      coolLine: 'Heavyweight knit',
+      image: '/banners/waffle.png',
+      objectPosition: 'object-center',
+    },
+    0
+  );
+  assert.deepEqual(Object.keys(payload).sort(), [
+    'categoryId',
+    'categoryName',
+    'coolLine',
+    'gsm',
+    'id',
+    'image',
+    'objectPosition',
+    'orderIndex',
+    'title',
+  ]);
 });

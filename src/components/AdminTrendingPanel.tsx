@@ -19,17 +19,36 @@ export function AdminTrendingPanel({ onToast }: AdminTrendingPanelProps) {
     reorderTrendingItem,
     setTrendingOrder,
     resetTrendingDefaults,
+    syncAllOrdersAndTrendingToCloud,
   } = useStore();
 
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('ALL');
   const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [syncingCloud, setSyncingCloud] = useState(false);
 
-  const reportSyncResult = (label: string, res: { cloudSynced: boolean }) => {
+  const reportSyncResult = (label: string, res: { cloudSynced: boolean; error?: string }) => {
     if (res.cloudSynced) {
-      onToast(`${label} (synced to Cloud Firestore)`);
+      onToast(`${label} — synced to Cloud Firestore`);
+    } else if (res.error) {
+      onToast(`${label} (${res.error})`);
     } else {
       onToast(label);
+    }
+  };
+
+  const handleSyncAllToCloud = async () => {
+    if (syncingCloud) return;
+    setSyncingCloud(true);
+    try {
+      const res = await syncAllOrdersAndTrendingToCloud();
+      if (res.success) {
+        onToast('Synced Trending list & all category orders to Cloud Firestore!');
+      } else {
+        onToast(res.error || 'Sign in with your Master Admin account to sync to Cloud Firestore.');
+      }
+    } finally {
+      setSyncingCloud(false);
     }
   };
 
@@ -97,9 +116,9 @@ export function AdminTrendingPanel({ onToast }: AdminTrendingPanelProps) {
               }`}
             >
               {trendingCloudStatus === 'synced'
-                ? '● Cloud Firestore Ready'
+                ? '● Cloud Firestore Synced'
                 : trendingCloudStatus === 'rules-pending'
-                ? '◐ Saved Locally (Publish Updated firestore.rules for Cloud Sync)'
+                ? '◐ Admin Sign-In Required for Cloud Sync'
                 : '○ Local Browser Storage'}
             </span>
           </div>
@@ -112,6 +131,14 @@ export function AdminTrendingPanel({ onToast }: AdminTrendingPanelProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={syncingCloud}
+            onClick={() => void handleSyncAllToCloud()}
+            className="bg-emerald-700 text-white border border-emerald-800 px-3.5 py-2 uppercase font-bold hover:bg-emerald-800 transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {syncingCloud ? 'Syncing to Cloud…' : '☁ Sync Trending & All Orders to Cloud'}
+          </button>
           <Link
             to="/trending"
             className="border border-black/25 px-3.5 py-2 uppercase font-bold hover:border-black transition-colors"
