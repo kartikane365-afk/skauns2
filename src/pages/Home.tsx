@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { CategoryCarousel } from '../components/CategoryCarousel';
@@ -10,6 +10,10 @@ import { useStore } from '../context/StoreContext';
 import { useNavTheme } from '../context/NavThemeContext';
 import { HeroBannerSlide } from '../components/HeroBannerSlide';
 import { cleanEditorialMeta } from '../utils/bannerFormatHelper';
+import {
+  PRIORITY_HERO_SLIDE_COUNT,
+  getPriorityHeroPreloadUrls,
+} from '../utils/imagePriorityHelper';
 
 const codeOfConduct = [
   { num: '01', text: 'Wear it until it breaks.', sub: 'Built for longevity — not seasons.' },
@@ -62,8 +66,65 @@ export default function Home() {
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   const [prevHeroIdx, setPrevHeroIdx] = useState<number | null>(null);
   const [transitioning, setTransitioning] = useState(false);
+  const [heroWarmupReady, setHeroWarmupReady] = useState(false);
+  const loadedPrioritySlidesRef = useRef<Set<number>>(new Set());
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [heroTouchStart, setHeroTouchStart] = useState<number | null>(null);
+
+  const expectedPriorityCount = Math.min(PRIORITY_HERO_SLIDE_COUNT, heroSlides.length);
+
+  const handlePrioritySlideLoad = useCallback(
+    (slideIndex: number) => {
+      if (heroWarmupReady) return;
+      loadedPrioritySlidesRef.current.add(slideIndex);
+      if (loadedPrioritySlidesRef.current.size >= expectedPriorityCount) {
+        const trigger = () => setHeroWarmupReady(true);
+        if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+          (window as Window & { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number })
+            .requestIdleCallback(trigger, { timeout: 1500 });
+        } else {
+          setTimeout(trigger, 450);
+        }
+      }
+    },
+    [expectedPriorityCount, heroWarmupReady]
+  );
+
+  // Dynamically preload the first 3 hero slides if Admin reordered or replaced them
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const urls = getPriorityHeroPreloadUrls(heroSlides, PRIORITY_HERO_SLIDE_COUNT);
+    const appended: HTMLLinkElement[] = [];
+
+    for (const url of urls) {
+      const existing = Array.from(document.head.querySelectorAll('link[rel="preload"][as="image"]'))
+        .some((link) => link.getAttribute('href') === url);
+      if (!existing) {
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = url;
+        link.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(link);
+        appended.push(link);
+      }
+    }
+
+    return () => {
+      for (const link of appended) {
+        link.remove();
+      }
+    };
+  }, [heroSlides]);
+
+  // Safety fallback: warm up remaining slides 4..11 quietly after initial critical load settles
+  useEffect(() => {
+    if (heroWarmupReady || typeof window === 'undefined') return;
+    const timer = window.setTimeout(() => {
+      setHeroWarmupReady(true);
+    }, 3800);
+    return () => window.clearTimeout(timer);
+  }, [heroWarmupReady]);
 
   // Clamp hero slide index if slides were deleted in Admin
   useEffect(() => {
@@ -146,13 +207,17 @@ export default function Home() {
           className="relative w-full h-[84svh] min-h-[540px] max-h-[820px] sm:h-auto sm:aspect-[2432/1408] sm:min-h-[640px] md:min-h-[760px] bg-black overflow-hidden"
         >
 
-          {/* Slides — 3 Distinct Luxury Editorial Formats */}
+          {/* Slides — Priority first 3 eager, slides 4..11 staged after critical load */}
           {heroSlides.map((slide, idx) => (
             <HeroBannerSlide
               key={slide.id}
               slide={slide}
               index={idx}
               totalSlides={heroSlides.length}
+              activeIndex={currentHeroSlide}
+              prevIndex={prevHeroIdx}
+              backgroundWarmupReady={heroWarmupReady}
+              onPriorityImageLoad={handlePrioritySlideLoad}
               isActive={currentHeroSlide === idx}
               isPrev={prevHeroIdx === idx}
             />

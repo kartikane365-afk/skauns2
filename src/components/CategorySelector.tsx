@@ -59,7 +59,9 @@ export function CategorySelector() {
                   <img
                     src={cat.image}
                     alt={cat.alt}
-                    loading="eager"
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
                     className={`w-full h-full object-contain mix-blend-multiply transition-transform duration-300 ease-out group-hover:scale-[1.06] ${
                       isComingSoon ? 'opacity-80 group-hover:opacity-100' : ''
                     }`}

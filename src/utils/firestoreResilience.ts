@@ -1,7 +1,7 @@
 import type { Product } from '../data/products';
 
-export const CLOUD_TRENDING_CONFIG_DOC_ID = '__skauns_trending__';
-export const CLOUD_SECTION_ORDERS_CONFIG_DOC_ID = '__skauns_section_orders__';
+export const CLOUD_TRENDING_CONFIG_DOC_ID = 'skauns-sys-trending-config';
+export const CLOUD_SECTION_ORDERS_CONFIG_DOC_ID = 'skauns-sys-section-orders-config';
 export const SYSTEM_TRENDING_TAG = '__SYSTEM_TRENDING__';
 export const SYSTEM_SECTION_ORDERS_TAG = '__SYSTEM_SECTION_ORDERS__';
 export const SYSTEM_CONFIG_CATEGORY = '__CONFIG__';
@@ -26,7 +26,8 @@ export function isSystemConfigProduct(docItem: Partial<CloudProductRecord> | nul
   if (
     docItem.id === CLOUD_TRENDING_CONFIG_DOC_ID ||
     docItem.id === CLOUD_SECTION_ORDERS_CONFIG_DOC_ID ||
-    (typeof docItem.id === 'string' && docItem.id.startsWith('__skauns_'))
+    (typeof docItem.id === 'string' &&
+      (docItem.id.startsWith('skauns-sys-') || docItem.id.startsWith('__skauns_')))
   ) {
     return true;
   }
@@ -85,6 +86,21 @@ export function isBrowserOnline(nav: { onLine?: boolean } | undefined = typeof n
 }
 
 /**
+ * Upgrades stale pre-update default prices stored in IndexedDB or Cloud Firestore
+ * (`Distressed Boxy Hoodie`: 1499 -> 1999, `Joggers`: 1399 -> 1499) while preserving
+ * any other custom prices edited in Admin.
+ */
+export function migrateLegacyCategoryPrice<T extends Product>(product: T): T {
+  if (product.category === 'Distressed Boxy Hoodie' && product.price === 1499) {
+    return { ...product, price: 1999 };
+  }
+  if (product.category === 'Joggers' && product.price === 1399) {
+    return { ...product, price: 1499 };
+  }
+  return product;
+}
+
+/**
  * Merges static repository products with cloud Firestore overrides while
  * honoring deletion tombstones (`tag === '__DELETED__'` or `isDeleted === true`)
  * and excluding internal system config mirror docs.
@@ -113,14 +129,15 @@ export function mergeCloudProducts(
   const merged = new Map<string, Product>();
   for (const prod of defaultProducts) {
     if (!deletedIds.has(prod.id)) {
-      merged.set(prod.id, prod);
+      merged.set(prod.id, migrateLegacyCategoryPrice(prod));
     }
   }
 
   for (const cloudItem of activeCloud) {
     if (!deletedIds.has(cloudItem.id)) {
       const existing = merged.get(cloudItem.id);
-      merged.set(cloudItem.id, existing ? { ...existing, ...cloudItem } : cloudItem);
+      const combined = existing ? { ...existing, ...cloudItem } : cloudItem;
+      merged.set(cloudItem.id, migrateLegacyCategoryPrice(combined));
     }
   }
 

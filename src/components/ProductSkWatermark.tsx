@@ -15,6 +15,9 @@ export function ProductSkWatermark({ className = '' }: ProductSkWatermarkProps) 
       alt=""
       aria-hidden="true"
       draggable={false}
+      loading="lazy"
+      decoding="async"
+      fetchPriority="low"
       className={`absolute right-[6.15%] bottom-[5.5%] w-[13.7%] aspect-square object-contain pointer-events-none select-none z-[12] drop-shadow-[0_1px_2px_rgba(0,0,0,0.14)] ${className}`}
     />
   );

@@ -140,7 +140,7 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
     sectionSubtitle: 'Distressed Boxy Heavyweight',
     watermark: 'DISTRESSED',
     gsm: '360 GSM',
-    defaultPrice: 1499,
+    defaultPrice: 1999,
     orderIndex: 1,
   },
   {
@@ -162,7 +162,7 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
     sectionSubtitle: '360 GSM Heavyweight Wide-Leg Fleece',
     watermark: 'JOGGERS',
     gsm: '360 GSM',
-    defaultPrice: 1399,
+    defaultPrice: 1499,
     orderIndex: 3,
   },
   {

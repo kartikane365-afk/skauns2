@@ -1004,7 +1004,7 @@ export const products: Product[] = [
   {
     id: 'distressed-fallen-seraph-cross-hoodie',
     name: 'Fallen Seraph Thorn Cross Distressed Hoodie',
-    price: 1499,
+    price: 1999,
     image: '/assets/aistudio/Gemini_Generated_Image__98__74fabf18.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__98__74fabf18.png',
@@ -1023,7 +1023,7 @@ export const products: Product[] = [
   {
     id: 'distressed-mourning-angel-briar-hoodie',
     name: 'Mourning Angel Briar Thorn Distressed Hoodie',
-    price: 1499,
+    price: 1999,
     image: '/assets/aistudio/Gemini_Generated_Image__62__c5045347.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__62__c5045347.png',
@@ -1042,7 +1042,7 @@ export const products: Product[] = [
   {
     id: 'distressed-shadow-wraith-smoke-hoodie',
     name: 'Shadow Wraith Smoke Cyber-Thorn Distressed Hoodie',
-    price: 1499,
+    price: 1999,
     image: '/assets/aistudio/Gemini_Generated_Image__56__01ea6c38.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__56__01ea6c38.png',
@@ -1061,7 +1061,7 @@ export const products: Product[] = [
   {
     id: 'distressed-faith-sons-skull-hoodie',
     name: 'Faith & Sons Skull Dagger Distressed Hoodie',
-    price: 1499,
+    price: 1999,
     image: '/assets/aistudio/Gemini_Generated_Image__38__1f12c218.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__38__1f12c218.png',
@@ -1084,7 +1084,7 @@ export const products: Product[] = [
   {
     id: 'jogger-sk-crest-heather-grey',
     name: 'SK Razor Crest Heavyweight Wide-Leg Jogger',
-    price: 1399,
+    price: 1499,
     image: '/assets/aistudio/Gemini_Generated_Image__28__a4dd0549.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__28__a4dd0549.png',
@@ -1101,7 +1101,7 @@ export const products: Product[] = [
   {
     id: 'jogger-cyber-dragon-heather-grey',
     name: 'Cybersigil Dragon Wide-Leg Jogger',
-    price: 1399,
+    price: 1499,
     image: '/assets/aistudio/Gemini_Generated_Image__14__bd47833c.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__14__bd47833c.png',
@@ -1117,7 +1117,7 @@ export const products: Product[] = [
   {
     id: 'jogger-chrome-star-crashout-black',
     name: 'Chrome Star Crashout Wide-Leg Jogger',
-    price: 1399,
+    price: 1499,
     image: '/assets/aistudio/Gemini_Generated_Image__24__14e22202.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__24__14e22202.png',
@@ -1133,7 +1133,7 @@ export const products: Product[] = [
   {
     id: 'jogger-cathedral-spire-twin',
     name: 'Cathedral Spire Twin-Leg Wide-Leg Jogger',
-    price: 1399,
+    price: 1499,
     image: '/assets/aistudio/Gemini_Generated_Image__17__2308583a.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__17__2308583a.png',
@@ -1150,7 +1150,7 @@ export const products: Product[] = [
   {
     id: 'jogger-briar-cross-heather-grey',
     name: 'Briar Cross Heavyweight Wide-Leg Jogger',
-    price: 1399,
+    price: 1499,
     image: '/assets/aistudio/Gemini_Generated_Image__21__9aa5fc1a.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__21__9aa5fc1a.png',
@@ -1166,7 +1166,7 @@ export const products: Product[] = [
   {
     id: 'jogger-tribal-fang-black',
     name: 'White Tribal Fang Wide-Leg Jogger',
-    price: 1399,
+    price: 1499,
     image: '/assets/aistudio/Gemini_Generated_Image__11__41fbe20f.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__11__41fbe20f.png',
@@ -1182,7 +1182,7 @@ export const products: Product[] = [
   {
     id: 'jogger-kanji-bone-thorn',
     name: 'Kanji Verse Bone-Thorn Wide-Leg Jogger',
-    price: 1399,
+    price: 1499,
     image: '/assets/aistudio/Gemini_Generated_Image__7__0994c52e.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__7__0994c52e.png',
@@ -1199,7 +1199,7 @@ export const products: Product[] = [
   {
     id: 'jogger-blackness-filigree-cross',
     name: 'Blackness Filigree Cross Wide-Leg Jogger',
-    price: 1399,
+    price: 1499,
     image: '/assets/aistudio/Gemini_Generated_Image__3__a9b671cd.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image__3__a9b671cd.png',
@@ -1216,7 +1216,7 @@ export const products: Product[] = [
   {
     id: 'jogger-history-seraph-dome',
     name: 'History Is Now Seraph Dome Wide-Leg Jogger',
-    price: 1399,
+    price: 1499,
     image: '/assets/aistudio/Gemini_Generated_Image_9528c683.png',
     images: [
       '/assets/aistudio/Gemini_Generated_Image_9528c683.png',

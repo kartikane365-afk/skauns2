@@ -186,7 +186,7 @@ export const BrandLore: React.FC = () => {
                 <div className="p-5 bg-[#0d0d0d] border border-[#262626] font-mono">
                   <div className="font-bebas text-4xl text-[#f4f4f0] mb-1">02 / HONEST</div>
                   <p className="text-[11px] text-[#f4f4f0]/70 leading-relaxed">
-                    Transparent pricing from ₹1,099 to ₹1,499 across all drops. Zero artificial hype markups.
+                    Transparent pricing from ₹1,099 to ₹1,999 across all drops. Zero artificial hype markups.
                   </p>
                 </div>
                 <div className="p-5 bg-[#0d0d0d] border border-[#262626] font-mono">

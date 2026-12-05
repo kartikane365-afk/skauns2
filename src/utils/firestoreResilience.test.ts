@@ -14,6 +14,7 @@ import {
   isFirestoreUnavailableError,
   isSystemConfigProduct,
   mergeCloudProducts,
+  migrateLegacyCategoryPrice,
   pickNewestCloudValue,
   type CloudProductRecord,
 } from './firestoreResilience';
@@ -124,6 +125,7 @@ test('trending cloud mirror builds strictly valid store_products doc and round-t
     '2026-12-05T12:00:00.000Z'
   );
   assert.equal(payload.id, CLOUD_TRENDING_CONFIG_DOC_ID);
+  assert.equal(/^__.*__$/.test(String(payload.id)), false, 'Document ID must not match reserved Firestore pattern');
   assert.equal(payload.price, 0);
   assert.equal(payload.image, '/logo.png');
   assert.deepEqual(payload.images, ['/logo.png']);
@@ -158,6 +160,7 @@ test('section orders cloud mirror builds strictly valid store_products doc and r
   );
   assert.ok(payload);
   assert.equal(payload.id, CLOUD_SECTION_ORDERS_CONFIG_DOC_ID);
+  assert.equal(/^__.*__$/.test(String(payload.id)), false, 'Document ID must not match reserved Firestore pattern');
 
   const extracted = extractSectionOrdersFromCloudProducts([
     makeProduct('w1'),
@@ -208,3 +211,29 @@ test('buildFirestoreBannerPayload restricts fields to base isValidBanner schema'
     'title',
   ]);
 });
+
+test('migrateLegacyCategoryPrice upgrades stale Distressed Boxy Hoodie (1499->1999) and Joggers (1399->1499) while preserving custom prices', () => {
+  const staleDistressed = makeProduct('d1', { category: 'Distressed Boxy Hoodie', price: 1499 });
+  const customDistressed = makeProduct('d2', { category: 'Distressed Boxy Hoodie', price: 2299 });
+  const staleJogger = makeProduct('j1', { category: 'Joggers', price: 1399 });
+  const customJogger = makeProduct('j2', { category: 'Joggers', price: 1699 });
+  const regularHoodie = makeProduct('h1', { category: 'Hoodies', price: 1499 });
+
+  assert.equal(migrateLegacyCategoryPrice(staleDistressed).price, 1999);
+  assert.equal(migrateLegacyCategoryPrice(customDistressed).price, 2299);
+  assert.equal(migrateLegacyCategoryPrice(staleJogger).price, 1499);
+  assert.equal(migrateLegacyCategoryPrice(customJogger).price, 1699);
+  assert.equal(migrateLegacyCategoryPrice(regularHoodie).price, 1499);
+
+  const merged = mergeCloudProducts(
+    [
+      makeProduct('d1', { category: 'Distressed Boxy Hoodie', price: 1999 }),
+      makeProduct('j1', { category: 'Joggers', price: 1499 }),
+    ],
+    [staleDistressed, staleJogger],
+    new Set()
+  );
+  assert.equal(merged.products.find((p) => p.id === 'd1')?.price, 1999);
+  assert.equal(merged.products.find((p) => p.id === 'j1')?.price, 1499);
+});
+

@@ -142,6 +142,10 @@ test('live catalog includes moved waffle, new hoodie, joggers, and all 4 distres
     ]
   );
 
+  joggers.forEach((p) => {
+    assert.equal(p.price, 1499, `Expected jogger ${p.id} price to be 1499`);
+  });
+
   const distressedHoodies = defaultProducts.filter((p) => p.category === 'Distressed Boxy Hoodie');
   assert.deepEqual(
     distressedHoodies.map((p) => p.image),
@@ -155,5 +159,6 @@ test('live catalog includes moved waffle, new hoodie, joggers, and all 4 distres
   distressedHoodies.forEach((p) => {
     assert.equal(p.images[0], p.image);
     assert.equal(p.images.length, 6);
+    assert.equal(p.price, 1999, `Expected distressed hoodie ${p.id} price to be 1999`);
   });
 });

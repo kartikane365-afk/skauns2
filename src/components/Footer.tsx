@@ -50,6 +50,8 @@ export default function Footer() {
               <img
                 src="/logo.png"
                 alt="SKAUNS"
+                loading="lazy"
+                decoding="async"
                 className="h-8 sm:h-9 w-auto object-contain invert group-hover:opacity-55 transition-opacity duration-400"
               />
             </Link>

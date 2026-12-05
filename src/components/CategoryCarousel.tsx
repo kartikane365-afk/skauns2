@@ -25,9 +25,14 @@ export function CategoryCarousel({
   const [mobileScrollRatio, setMobileScrollRatio] = useState(0);
   const [mobileSlideIndex, setMobileSlideIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [hoveredIds, setHoveredIds] = useState<Record<string, boolean>>({});
   const mobileScrollRef = useRef<HTMLDivElement | null>(null);
   const mobileTargetIndexRef = useRef<number>(0);
   const programmaticScrollUntilRef = useRef<number>(0);
+
+  const markHovered = (id: string) => {
+    setHoveredIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  };
 
   const isMobileView = cardsPerView === 1;
   const effectiveVisibleCount = isMobileView ? 2 : cardsPerView;
@@ -235,7 +240,9 @@ export function CategoryCarousel({
                           }
                     }
                   >
-                    {products.map((product, i) => (
+                    {products.map((product, i) => {
+                      const showHoverAlt = Boolean(hoveredIds[product.id]) && Boolean(product.images && product.images.length > 1);
+                      return (
                       <div
                         key={product.id}
                         id={product.id}
@@ -244,7 +251,12 @@ export function CategoryCarousel({
                           i % 2 === 1 ? 'sm:pt-7' : ''
                         }`}
                       >
-                        <Link to={`/product/${product.id}`} className="group block relative">
+                        <Link
+                          to={`/product/${product.id}`}
+                          onMouseEnter={() => markHovered(product.id)}
+                          onFocus={() => markHovered(product.id)}
+                          className="group block relative"
+                        >
                           <div className="hidden sm:block absolute -top-1 -left-1 z-20 font-bebas text-[5rem] leading-none text-black/[0.04] group-hover:text-black/[0.1] transition-colors duration-700 select-none pointer-events-none">
                             {String(i + 1).padStart(2, '0')}
                           </div>
@@ -254,13 +266,19 @@ export function CategoryCarousel({
                               <img
                                 src={product.image}
                                 alt={product.name}
+                                loading="lazy"
+                                decoding="async"
+                                fetchPriority="low"
                                 className="w-full h-full object-contain grayscale-[15%] group-hover:grayscale-0 transition-[filter] duration-700 ease-out"
                               />
 
-                              {product.images && product.images.length > 1 && (
+                              {showHoverAlt && product.images && (
                                 <img
                                   src={product.images[1]}
                                   alt={`${product.name} alternate view`}
+                                  loading="lazy"
+                                  decoding="async"
+                                  fetchPriority="low"
                                   className="absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-out pointer-events-none"
                                 />
                               )}
@@ -294,7 +312,8 @@ export function CategoryCarousel({
                           </div>
                         </Link>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>

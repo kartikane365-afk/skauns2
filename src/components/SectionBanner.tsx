@@ -67,7 +67,9 @@ export const SectionBanner: React.FC<SectionBannerProps> = ({
         alt={`SKAUNS ${lead} ${accent} Campaign`}
         referrerPolicy="no-referrer"
         className={`absolute inset-0 w-full h-full object-cover ${objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.025]`}
-        loading="eager"
+        loading="lazy"
+        decoding="async"
+        fetchPriority="low"
       />
 
       {/* Adaptive editorial scrim preserving subject and SK monogram visibility */}

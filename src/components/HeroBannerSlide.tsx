@@ -4,11 +4,19 @@ import {
   cleanEditorialMeta,
   toEditorialTitle,
 } from '../utils/bannerFormatHelper';
+import {
+  PRIORITY_HERO_SLIDE_COUNT,
+  getHeroSlideImageStrategy,
+} from '../utils/imagePriorityHelper';
 
 interface HeroBannerSlideProps {
   slide: HeroSlideConfig;
   index: number;
   totalSlides: number;
+  activeIndex: number;
+  prevIndex: number | null;
+  backgroundWarmupReady: boolean;
+  onPriorityImageLoad?: (index: number) => void;
   isActive: boolean;
   isPrev: boolean;
 }
@@ -17,6 +25,10 @@ export function HeroBannerSlide({
   slide,
   index,
   totalSlides,
+  activeIndex,
+  prevIndex,
+  backgroundWarmupReady,
+  onPriorityImageLoad,
   isActive,
   isPrev,
 }: HeroBannerSlideProps) {
@@ -29,8 +41,23 @@ export function HeroBannerSlide({
   const slideNum = String(index + 1).padStart(2, '0');
   const totalNum = String(totalSlides).padStart(2, '0');
 
+  const imageStrategy = getHeroSlideImageStrategy({
+    index,
+    activeIndex,
+    prevIndex,
+    totalSlides,
+    backgroundWarmupReady,
+  });
+
+  const handleImageSettled = () => {
+    if (index < PRIORITY_HERO_SLIDE_COUNT && onPriorityImageLoad) {
+      onPriorityImageLoad(index);
+    }
+  };
+
   return (
     <div
+      data-hero-slide-index={index}
       className="absolute inset-0 w-full h-full"
       style={{
         zIndex: isActive ? 10 : isPrev ? 8 : 0,
@@ -45,13 +72,21 @@ export function HeroBannerSlide({
         aria-label={`${line1} ${line2} — ${slide.ctaText}`}
         className="block absolute inset-0 w-full h-full group cursor-pointer"
       >
-        <img
-          src={slide.image}
-          alt={slide.alt}
-          referrerPolicy="no-referrer"
-          className={`w-full h-full object-cover ${slide.objectPosition} block transition-transform duration-1000 ease-out group-hover:scale-[1.015]`}
-          loading="eager"
-        />
+        {imageStrategy.shouldMountImage ? (
+          <img
+            src={slide.image}
+            alt={slide.alt}
+            referrerPolicy="no-referrer"
+            className={`w-full h-full object-cover ${slide.objectPosition} block transition-transform duration-1000 ease-out group-hover:scale-[1.015]`}
+            loading={imageStrategy.loading}
+            decoding={imageStrategy.decoding}
+            fetchPriority={imageStrategy.fetchPriority}
+            onLoad={handleImageSettled}
+            onError={handleImageSettled}
+          />
+        ) : (
+          <div className="w-full h-full bg-[#0a0a0a]" aria-hidden="true" />
+        )}
 
         {/* Adaptive top contrast scrim so the floating transparent Navbar stays razor-legible */}
         {isDark ? (

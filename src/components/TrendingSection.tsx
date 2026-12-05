@@ -5,6 +5,7 @@ import { formatPrice } from '../data/products';
 import { playTactileClick } from '../utils/audio';
 import { ProductSkWatermark } from './ProductSkWatermark';
 import { clampCarouselIndex } from '../utils/bannerFormatHelper';
+import { getTrendingImageStrategy } from '../utils/imagePriorityHelper';
 
 export function TrendingSection() {
   const { trendingProducts } = useStore();
@@ -12,6 +13,11 @@ export function TrendingSection() {
   const targetIndexRef = useRef<number>(0);
   const programmaticScrollUntilRef = useRef<number>(0);
   const [mobileIndex, setMobileIndex] = useState(0);
+  const [hoveredIds, setHoveredIds] = useState<Record<string, boolean>>({});
+
+  const markHovered = (id: string) => {
+    setHoveredIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  };
 
   if (trendingProducts.length === 0) return null;
 
@@ -103,12 +109,17 @@ export function TrendingSection() {
           onScroll={handleMobileScroll}
           className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none scroll-pl-4 no-scrollbar -mx-5 pl-4 pr-6 sm:mx-0 sm:px-0 gap-2.5 sm:gap-5"
         >
-          {visibleProducts.map((product, idx) => (
+          {visibleProducts.map((product, idx) => {
+            const imgStrategy = getTrendingImageStrategy(idx);
+            const showHoverAlt = Boolean(hoveredIds[product.id]) && Boolean(product.images && product.images.length > 1);
+            return (
             <Link
               key={product.id}
               to={`/product/${product.id}`}
               data-trending-card="true"
               onClick={() => playTactileClick()}
+              onMouseEnter={() => markHovered(product.id)}
+              onFocus={() => markHovered(product.id)}
               className="group block w-[39vw] min-w-[144px] max-w-[178px] snap-start flex-shrink-0 sm:w-auto sm:min-w-0 sm:max-w-none bg-[#fafafa] border border-black/[0.07] hover:border-black/30 transition-all duration-300 relative"
             >
               <div className="aspect-[3/4] bg-[#f4f4f1] overflow-hidden relative flex items-center justify-center p-2 sm:p-3">
@@ -116,13 +127,19 @@ export function TrendingSection() {
                   <img
                     src={product.image}
                     alt={product.name}
+                    loading={imgStrategy.loading}
+                    decoding={imgStrategy.decoding}
+                    fetchPriority={imgStrategy.fetchPriority}
                     className="w-full h-full object-contain grayscale-[8%] group-hover:grayscale-0 transition-[filter] duration-500 ease-out"
                   />
 
-                  {product.images && product.images.length > 1 && (
+                  {showHoverAlt && product.images && (
                     <img
                       src={product.images[1]}
                       alt={`${product.name} alternate view`}
+                      loading="lazy"
+                      decoding="async"
+                      fetchPriority="low"
                       className="absolute inset-0 w-full h-full object-contain opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out pointer-events-none"
                     />
                   )}
@@ -163,7 +180,8 @@ export function TrendingSection() {
                 </div>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
 
         {trendingProducts.length > 8 && (

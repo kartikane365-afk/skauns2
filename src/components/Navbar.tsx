@@ -224,6 +224,9 @@ export default function Navbar() {
               <img
                 src={isLightText ? WHITE_SKAUNS_LOGO : BLACK_SKAUNS_LOGO}
                 alt="SKAUNS"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className={`h-7 sm:h-8 md:h-10 w-auto object-contain transition-all duration-300 ${
                   isLightText
                     ? 'group-hover:opacity-75 drop-shadow-[0_1px_12px_rgba(0,0,0,0.45)]'
@@ -361,7 +364,13 @@ export default function Navbar() {
         {/* Drawer Header */}
         <div className="flex items-center justify-between pb-4 border-b border-black/10 shrink-0">
           <Link to="/" onClick={() => setIsOpen(false)} className="flex items-center min-h-[44px]" aria-label="SKAUNS Home">
-            <img src={BLACK_SKAUNS_LOGO} alt="SKAUNS" className="h-7 w-auto object-contain invert" />
+            <img
+              src={BLACK_SKAUNS_LOGO}
+              alt="SKAUNS"
+              loading="lazy"
+              decoding="async"
+              className="h-7 w-auto object-contain invert"
+            />
           </Link>
           <button
             type="button"
