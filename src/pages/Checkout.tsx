@@ -4,13 +4,18 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { formatPrice } from '../data/products';
-import { compressPaymentScreenshot } from '../utils/storeDb';
 import {
   buildOrderVerificationCode,
   dispatchOrderConfirmationToAdmin,
   type OrderDispatchData,
 } from '../services/adminDispatcher';
 import { trackStorefrontEvent } from '../services/visitorAnalytics';
+import {
+  createRazorpayOrderApi,
+  loadRazorpayCheckoutScript,
+  verifyRazorpayPaymentApi,
+} from '../utils/razorpayClient';
+import { COD_ADVANCE_INR } from '../utils/razorpayPricing';
 
 export default function Checkout() {
   const { items, subtotal, discount, discountCode, finalTotal, clearCart } = useCart();
@@ -36,21 +41,26 @@ export default function Checkout() {
     state: 'Delhi',
     pincode: '',
   });
+  const [syncedUserId, setSyncedUserId] = useState<string | null>(user?.id || null);
 
-  // Payment Selection: 'prepaid' (Full UPI) or 'cod' (COD with ₹99 advance)
+  if (user && user.id !== syncedUserId) {
+    setSyncedUserId(user.id);
+    setFormData((prev) => ({
+      ...prev,
+      fullName: prev.fullName || user.fullName || '',
+      phone: prev.phone || user.phone || '',
+      email: prev.email || user.email || '',
+    }));
+  }
+
+  // Payment Selection: 'prepaid' (Full Online Payment via Razorpay) or 'cod' (COD with ₹99 advance via Razorpay)
   const [paymentMode, setPaymentMode] = useState<'prepaid' | 'cod'>('prepaid');
-  
-  // UPI Transaction ID (12-digit UTR)
-  const [transactionId, setTransactionId] = useState('');
-  const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
-  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
-  const [screenshotLoading, setScreenshotLoading] = useState(false);
-  const [copiedUpi, setCopiedUpi] = useState(false);
   const [copiedManifest, setCopiedManifest] = useState(false);
-  
+
   // Validation and Submission State
   const [errorMsg, setErrorMsg] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paymentStage, setPaymentStage] = useState<string>('');
   const [confirmedOrder, setConfirmedOrder] = useState<OrderDispatchData | null>(null);
 
   const handleGateAuth = async (e: React.FormEvent) => {
@@ -71,66 +81,103 @@ export default function Checkout() {
       setAuthError(res.message);
       return;
     }
-    if (res.user) {
-      setFormData((prev) => ({
-        ...prev,
-        fullName: prev.fullName || res.user!.fullName,
-        phone: prev.phone || res.user!.phone,
-        email: prev.email || res.user!.email,
-      }));
-    }
+    setFormData((prev) => ({
+      ...prev,
+      fullName: prev.fullName || res.user?.fullName || authName.trim(),
+      phone: prev.phone || res.user?.phone || authPhone.trim(),
+      email: prev.email || res.user?.email || authEmail.trim(),
+    }));
   };
 
   const prepaidRadioId = useId();
   const codRadioId = useId();
 
   // Financial calculations
-  const COD_ADVANCE_FEE = 99;
   const grandTotal = finalTotal;
-  
-  // When COD is selected: customer pays ₹99 advance via UPI now, balance on delivery = grandTotal - 99
-  const amountToPayNow = paymentMode === 'cod' ? COD_ADVANCE_FEE : grandTotal;
-  const balancePayableOnDelivery = paymentMode === 'cod' ? Math.max(0, grandTotal - COD_ADVANCE_FEE) : 0;
+  const codAdvanceAmount = Math.min(COD_ADVANCE_INR, grandTotal);
+  const codBalanceAmount = Math.max(0, grandTotal - codAdvanceAmount);
 
-  // Merchant UPI Configuration
-  const MERCHANT_UPI_ID = '8595775883@kotakbank';
-  const MERCHANT_NAME = 'Sushma (SKAUNS)';
-  const [orderRef] = useState(() => `Order${Math.floor(100000 + Math.random() * 900000)}`);
-  const upiPayload = `upi://pay?pa=${MERCHANT_UPI_ID}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${amountToPayNow.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderRef)}`;
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data=${encodeURIComponent(upiPayload)}`;
+  // When COD is selected: customer pays ₹99 advance via Razorpay now, balance on delivery = grandTotal - 99
+  const amountToPayNow = paymentMode === 'cod' ? codAdvanceAmount : grandTotal;
+  const balancePayableOnDelivery = paymentMode === 'cod' ? codBalanceAmount : 0;
 
-  const handleCopyUpi = () => {
-    navigator.clipboard.writeText(MERCHANT_UPI_ID);
-    setCopiedUpi(true);
-    setTimeout(() => setCopiedUpi(false), 2500);
+  const [orderRef] = useState(() => `SKN-${Math.floor(100000 + Math.random() * 900000)}`);
+
+  const finalizeVerifiedOrder = (verifiedPaymentId: string) => {
+    const generatedOrderId = orderRef;
+    const accountInfo = user
+      ? {
+          userId: user.id,
+          registeredName: user.fullName,
+          registeredEmail: user.email,
+          registeredPhone: user.phone,
+        }
+      : undefined;
+
+    const { orderCode, orderManifestCode, timestamp, isoTimestamp } = buildOrderVerificationCode({
+      orderId: generatedOrderId,
+      items: [...items],
+      paymentMode,
+      subtotal,
+      discount,
+      discountCode,
+      totalOrderValue: grandTotal,
+      amountPaidNow: amountToPayNow,
+      balanceOnDelivery: balancePayableOnDelivery,
+      transactionId: verifiedPaymentId,
+      accountInfo,
+      shippingDetails: { ...formData },
+    });
+
+    const orderPayload: OrderDispatchData = {
+      orderId: generatedOrderId,
+      orderCode,
+      orderManifestCode,
+      items: [...items],
+      paymentMode,
+      subtotal,
+      discount,
+      discountCode,
+      totalOrderValue: grandTotal,
+      amountPaidNow: amountToPayNow,
+      balanceOnDelivery: balancePayableOnDelivery,
+      transactionId: verifiedPaymentId,
+      accountInfo,
+      shippingDetails: { ...formData },
+      timestamp,
+      isoTimestamp,
+    };
+
+    recordOrder(orderPayload);
+
+    void trackStorefrontEvent({
+      eventType: 'order_completed',
+      path: '/checkout',
+      pageLabel: `Order Placed: ${generatedOrderId}`,
+      productId: orderPayload.items[0]?.product.id,
+      productName: orderPayload.items[0]?.product.name,
+    });
+
+    void dispatchOrderConfirmationToAdmin(orderPayload);
+
+    setConfirmedOrder(orderPayload);
+    setIsSubmitting(false);
+    setPaymentStage('');
+    clearCart();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleScreenshotChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setScreenshotFile(file);
-      setScreenshotLoading(true);
-      try {
-        const compressed = await compressPaymentScreenshot(file, 800, 0.65);
-        setScreenshotPreview(compressed);
-      } catch {
-        setScreenshotPreview(URL.createObjectURL(file));
-      } finally {
-        setScreenshotLoading(false);
-      }
-    }
-  };
-
-  const handleSubmitOrder = (e: React.FormEvent) => {
+  const handleSubmitOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
-    // Validation
+    // Shipping form validation
     if (!formData.fullName.trim()) {
       setErrorMsg('Please enter your full legal name.');
       return;
     }
-    if (!formData.phone.trim() || !/^\d{10}$/.test(formData.phone.replace(/\D/g, ''))) {
+    const cleanPhone = formData.phone.replace(/\D/g, '');
+    if (!cleanPhone || !/^\d{10}$/.test(cleanPhone)) {
       setErrorMsg('Please provide a valid 10-digit mobile number for courier dispatch notifications.');
       return;
     }
@@ -138,7 +185,7 @@ export default function Checkout() {
       setErrorMsg('Please enter a valid email address to receive order manifests.');
       return;
     }
-    if (!formData.address.trim() || formData.address.length < 8) {
+    if (!formData.address.trim() || formData.address.trim().length < 8) {
       setErrorMsg('Please provide your complete delivery street address.');
       return;
     }
@@ -151,84 +198,99 @@ export default function Checkout() {
       return;
     }
 
-    // UTR / Transaction ID validation
-    const cleanUtr = transactionId.trim().replace(/\s+/g, '');
-    if (!cleanUtr) {
-      setErrorMsg('Please enter your 12-digit UPI Transaction ID / UTR number from your payment app.');
-      return;
-    }
-    if (cleanUtr.length < 8) {
-      setErrorMsg('Please enter a valid UPI Reference / UTR Number (usually 12 digits).');
-      return;
-    }
-
     setIsSubmitting(true);
-    setTimeout(() => {
-      const generatedOrderId = `SKN-${Math.floor(100000 + Math.random() * 900000)}`;
-      const accountInfo = user
-        ? {
-            userId: user.id,
-            registeredName: user.fullName,
-            registeredEmail: user.email,
-            registeredPhone: user.phone,
-          }
-        : undefined;
+    setPaymentStage('Initializing Secure Razorpay Order...');
 
-      const { orderCode, orderManifestCode, timestamp, isoTimestamp } = buildOrderVerificationCode({
-        orderId: generatedOrderId,
-        items: [...items],
+    const [scriptReady, orderRes] = await Promise.all([
+      loadRazorpayCheckoutScript(),
+      createRazorpayOrderApi({
+        items: items.map((item) => ({
+          id: item.product.id,
+          price: item.product.price,
+          quantity: item.quantity,
+          size: item.size,
+        })),
         paymentMode,
-        subtotal,
-        discount,
         discountCode,
-        totalOrderValue: grandTotal,
-        amountPaidNow: amountToPayNow,
-        balanceOnDelivery: balancePayableOnDelivery,
-        transactionId: cleanUtr,
-        accountInfo,
-        shippingDetails: { ...formData },
-      });
+        receipt: orderRef,
+      }),
+    ]);
 
-      const orderPayload: OrderDispatchData = {
-        orderId: generatedOrderId,
-        orderCode,
-        orderManifestCode,
-        items: [...items],
-        paymentMode,
-        subtotal,
-        discount,
-        discountCode,
-        totalOrderValue: grandTotal,
-        amountPaidNow: amountToPayNow,
-        balanceOnDelivery: balancePayableOnDelivery,
-        transactionId: cleanUtr,
-        accountInfo,
-        shippingDetails: { ...formData },
-        timestamp,
-        isoTimestamp,
-        paymentScreenshot: screenshotPreview || undefined,
-      };
-
-      // Persist order to store (visible in Customer Account & Master Admin Dashboard)
-      recordOrder(orderPayload);
-
-      // Record completed order in funnel analytics (consent-gated)
-      void trackStorefrontEvent({
-        eventType: 'order_completed',
-        path: '/checkout',
-        pageLabel: `Order Placed: ${generatedOrderId}`,
-        productId: orderPayload.items[0]?.product.id,
-        productName: orderPayload.items[0]?.product.name,
-      });
-
-      // Silently dispatch generated Order Code, full product manifest, timestamp & UTR to master email
-      void dispatchOrderConfirmationToAdmin(orderPayload);
-
-      setConfirmedOrder(orderPayload);
+    if (!orderRes.ok) {
+      setErrorMsg(orderRes.error);
       setIsSubmitting(false);
-      clearCart();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 1000);
+      setPaymentStage('');
+      return;
+    }
+
+    if (!scriptReady || typeof window.Razorpay !== 'function') {
+      setErrorMsg(
+        'Could not load the Razorpay checkout window. Please check your internet connection or disable ad blockers and try again.'
+      );
+      setIsSubmitting(false);
+      setPaymentStage('');
+      return;
+    }
+
+    setPaymentStage('Complete Payment in Razorpay Window...');
+
+    const rzp = new window.Razorpay({
+      key: orderRes.data.keyId,
+      amount: orderRes.data.amount,
+      currency: orderRes.data.currency,
+      name: 'SKAUNS',
+      description:
+        paymentMode === 'cod'
+          ? `COD Advance Verification Fee (${orderRef})`
+          : `Prepaid Order (${orderRef})`,
+      order_id: orderRes.data.orderId,
+      prefill: {
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        contact: `+91${cleanPhone}`,
+      },
+      notes: {
+        order_ref: orderRef,
+        payment_mode: paymentMode,
+        city: formData.city.trim(),
+        pincode: formData.pincode.trim(),
+      },
+      theme: {
+        color: '#0a0a0a',
+      },
+      modal: {
+        escape: true,
+        confirm_close: true,
+        ondismiss: () => {
+          setIsSubmitting(false);
+          setPaymentStage('');
+          setErrorMsg('Payment window closed before completion. No order was placed.');
+        },
+      },
+      handler: async (response) => {
+        setPaymentStage('Verifying Payment Signature...');
+        const verifyRes = await verifyRazorpayPaymentApi(response);
+        if (!verifyRes.ok) {
+          setErrorMsg(verifyRes.error);
+          setIsSubmitting(false);
+          setPaymentStage('');
+          return;
+        }
+        finalizeVerifiedOrder(verifyRes.paymentId);
+      },
+    });
+
+    rzp.on('payment.failed', (failure) => {
+      const reason =
+        failure?.error?.description ||
+        failure?.error?.reason ||
+        'Payment was declined or interrupted. Please try again.';
+      setErrorMsg(reason);
+      setIsSubmitting(false);
+      setPaymentStage('');
+    });
+
+    rzp.open();
   };
 
   // If order is confirmed, display the confirmation screen with generated Order Code
@@ -260,8 +322,8 @@ export default function Checkout() {
                 {confirmedOrder.orderCode}
               </h1>
               <p className="font-mono text-xs text-dark/70 max-w-md mx-auto leading-relaxed mt-2">
-                Your order manifest (including all products, customer info, UTR{' '}
-                <strong className="text-black font-mono break-all">{confirmedOrder.transactionId}</strong>, and exact timestamp) has been generated and dispatched to SKAUNS Fulfillment.
+                Your payment has been verified via Razorpay (Payment ID{' '}
+                <strong className="text-black font-mono break-all">{confirmedOrder.transactionId}</strong>) and your order manifest has been dispatched to SKAUNS Fulfillment.
               </p>
             </div>
 
@@ -307,7 +369,9 @@ export default function Checkout() {
                 <div className="flex justify-between items-center text-dark/70">
                   <span>Payment Protocol:</span>
                   <span className="font-bold text-dark uppercase">
-                    {confirmedOrder.paymentMode === 'cod' ? 'Cash on Delivery (COD)' : 'Prepaid (Full UPI)'}
+                    {confirmedOrder.paymentMode === 'cod'
+                      ? 'Cash on Delivery (COD — ₹99 Advance Verified)'
+                      : 'Prepaid (Razorpay Verified)'}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-dark/70">
@@ -315,7 +379,7 @@ export default function Checkout() {
                   <span className="font-bold text-dark">{formatPrice(confirmedOrder.totalOrderValue)}</span>
                 </div>
                 <div className="flex justify-between items-center text-emerald-800 font-bold">
-                  <span>Advance / Amount Paid via UPI:</span>
+                  <span>Amount Paid Online via Razorpay:</span>
                   <span>{formatPrice(confirmedOrder.amountPaidNow)}</span>
                 </div>
                 {confirmedOrder.balanceOnDelivery > 0 && (
@@ -329,7 +393,7 @@ export default function Checkout() {
                   <span className="font-bold text-emerald-700 uppercase">100% FREE</span>
                 </div>
                 <div className="flex justify-between items-center text-dark/70">
-                  <span>Submitted UPI Transaction ID / UTR:</span>
+                  <span>Verified Razorpay Payment ID:</span>
                   <span className="font-bold text-black font-mono tracking-wider">{confirmedOrder.transactionId}</span>
                 </div>
               </div>
@@ -588,17 +652,17 @@ export default function Checkout() {
           <span>/</span>
           <Link to="/cart" className="hover:text-black">Syndicate Bag</Link>
           <span>/</span>
-          <span className="text-black font-bold">Secure UPI Allocation</span>
+          <span className="text-black font-bold">Secure Razorpay Checkout</span>
         </div>
 
         {/* Page Title & Free Delivery Banner */}
         <div className="border-b border-black/15 pb-6 mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h1 className="font-syne font-black text-3xl sm:text-5xl uppercase tracking-tighter text-dark mb-1">
-              Checkout // UPI Protocol
+              Checkout // Razorpay
             </h1>
             <p className="font-mono text-xs sm:text-sm text-dark/55">
-              Provide your delivery coordinates, select payment protocol, and submit your 12-digit transaction ID.
+              Enter your delivery address, choose Prepaid or COD, and complete instant verified payment via Razorpay.
             </p>
           </div>
           
@@ -775,14 +839,14 @@ export default function Checkout() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="font-bold text-dark uppercase text-xs sm:text-sm">
-                            Prepaid (Direct UPI Full Payment)
+                            Prepaid (UPI / Cards / NetBanking via Razorpay)
                           </span>
                           <span className="bg-black text-white text-[9px] uppercase tracking-widest px-2 py-0.5 font-bold whitespace-nowrap">
                             RECOMMENDED
                           </span>
                         </div>
                         <p className="text-[11px] text-dark/60 mt-1">
-                          Pay 100% upfront via GPay / PhonePe / Paytm / CRED / BHIM. Zero courier collection friction.
+                          Pay 100% upfront via GPay, PhonePe, Paytm, RuPay, Visa, Mastercard, or NetBanking. Instant automated confirmation.
                         </p>
                       </div>
                     </div>
@@ -792,7 +856,7 @@ export default function Checkout() {
                   </div>
                 </label>
 
-                {/* Option B: Cash on Delivery (COD) with ₹99 Advance Fee Checkbox */}
+                {/* Option B: Cash on Delivery (COD) with ₹99 Advance Fee */}
                 <label
                   htmlFor={codRadioId}
                   className={`block border p-4 cursor-pointer transition-all ${
@@ -821,16 +885,16 @@ export default function Checkout() {
                           </span>
                         </div>
                         <p className="text-[11px] text-dark/70 mt-1">
-                          Pay <strong>₹99 Advance Verification Fee</strong> now via UPI to lock your order.
+                          Pay <strong>₹99 Advance Verification Fee</strong> now via Razorpay to lock your order.
                         </p>
                       </div>
                     </div>
                     <div className="text-right shrink-0 tabular-nums">
                       <span className="font-mono text-xs font-bold text-dark block">
-                        ₹99 Now
+                        {formatPrice(codAdvanceAmount)} Now
                       </span>
                       <span className="text-[10px] text-dark/50 whitespace-nowrap">
-                        +{formatPrice(balancePayableOnDelivery)} COD
+                        +{formatPrice(codBalanceAmount)} COD
                       </span>
                     </div>
                   </div>
@@ -842,8 +906,7 @@ export default function Checkout() {
                         <span>ℹ</span> How the ₹99 COD Advance Works:
                       </p>
                       <p>
-                        The ₹99 fee is <strong>non-refundable</strong> and verifies your delivery coordinates.
-                        It is <strong>strictly deducted from your garment price</strong>.
+                        The ₹99 advance verifies your delivery address and is <strong>strictly deducted from your garment total</strong>.
                       </p>
                       <div className="bg-white border border-black/10 p-2 mt-2 font-mono text-[10px] space-y-0.5 tabular-nums">
                         <div className="flex justify-between gap-2">
@@ -851,7 +914,7 @@ export default function Checkout() {
                           <span>{formatPrice(grandTotal)}</span>
                         </div>
                         <div className="flex justify-between gap-2 text-emerald-700 font-bold">
-                          <span>Paid Now via UPI (Advance):</span>
+                          <span>Paid Now via Razorpay (Advance):</span>
                           <span>−₹99</span>
                         </div>
                         <div className="flex justify-between gap-2 text-black font-bold border-t border-black/10 pt-1">
@@ -866,7 +929,7 @@ export default function Checkout() {
               </div>
             </div>
 
-            {/* Step 3: UPI Payment Gateway (QR Code + Deep Links) */}
+            {/* Step 3: Instant Razorpay Checkout */}
             <div className="border-2 border-black p-4 sm:p-8 bg-white shadow-sm">
               <div className="flex items-center gap-3 mb-4 border-b border-black/10 pb-3">
                 <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold shrink-0">
@@ -874,178 +937,63 @@ export default function Checkout() {
                 </span>
                 <div>
                   <h2 className="font-syne font-black text-lg uppercase tracking-tight text-dark">
-                    Scan QR or Pay via UPI
+                    Complete Secure Payment
                   </h2>
                   <p className="text-[11px] text-dark/55">
-                    Payable Now: <strong className="text-black text-sm tabular-nums">{formatPrice(amountToPayNow)}</strong>{' '}
-                    {paymentMode === 'cod' ? '(₹99 COD Advance Verification Fee)' : '(100% Full Payment)'}
-                  </p>
-                </div>
-              </div>
-
-              {/* QR Code and Payment Actions */}
-              <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
-                {/* QR Code Box */}
-                <div className="p-3 bg-white border border-black/20 shadow-inner flex flex-col items-center">
-                  <img
-                    src={qrCodeUrl}
-                    alt="Scan to Pay via UPI"
-                    className="w-44 h-44 sm:w-52 sm:h-52 object-contain"
-                  />
-                  <span className="font-mono text-[9px] uppercase tracking-widest text-dark/45 mt-1 text-center">
-                    Accepts GPay • PhonePe • Paytm • CRED
-                  </span>
-                </div>
-
-                {/* Details & Mobile Intent Links */}
-                <div className="flex-1 w-full space-y-4">
-                  <div className="bg-[#f7f7f5] border border-black/10 p-3.5 space-y-1.5">
-                    <p className="text-[9px] uppercase tracking-wider text-dark/45">// OFFICIAL SYNDICATE UPI VPA</p>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-sm sm:text-base font-bold text-black tracking-wider break-all">
-                        {MERCHANT_UPI_ID}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleCopyUpi}
-                        className="bg-black text-white px-3 min-h-[36px] text-[10px] uppercase tracking-wider font-bold hover:bg-black/80 transition-colors cursor-pointer shrink-0"
-                      >
-                        {copiedUpi ? '✓ Copied' : 'Copy UPI'}
-                      </button>
-                    </div>
-                    <div className="flex flex-wrap justify-between items-center gap-1 text-[10px] text-dark/55 pt-1 border-t border-black/5">
-                      <span>Verified Payee: <strong className="text-dark">{MERCHANT_NAME}</strong></span>
-                      <span>Ref Note: <strong className="text-dark">{orderRef}</strong></span>
-                    </div>
-                  </div>
-
-                  {/* Direct Mobile UPI App Links */}
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider text-dark/50 mb-2">
-                      // Quick Pay with Installed App:
-                    </p>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <a
-                        href={upiPayload}
-                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 min-h-[44px] flex items-center justify-center text-center font-bold tracking-wider uppercase transition-colors"
-                      >
-                        ⚡ Google Pay
-                      </a>
-                      <a
-                        href={upiPayload}
-                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 min-h-[44px] flex items-center justify-center text-center font-bold tracking-wider uppercase transition-colors"
-                      >
-                        ⚡ PhonePe
-                      </a>
-                      <a
-                        href={upiPayload}
-                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 min-h-[44px] flex items-center justify-center text-center font-bold tracking-wider uppercase transition-colors"
-                      >
-                        ⚡ Paytm
-                      </a>
-                      <a
-                        href={upiPayload}
-                        className="border border-black/20 bg-white hover:bg-black hover:text-white p-2.5 min-h-[44px] flex items-center justify-center text-center font-bold tracking-wider uppercase transition-colors"
-                      >
-                        ⚡ Any UPI App
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Step 4: Submit 12-digit UPI Transaction ID / UTR */}
-            <div className="border border-black/15 p-4 sm:p-7 bg-[#fafafa]">
-              <div className="flex items-center gap-3 mb-4 border-b border-black/10 pb-3">
-                <span className="w-6 h-6 rounded-full bg-black text-white font-mono text-xs flex items-center justify-center font-bold shrink-0">
-                  04
-                </span>
-                <div>
-                  <h2 className="font-syne font-black text-lg uppercase tracking-tight text-dark">
-                    Tell Us You Have Made the Payment
-                  </h2>
-                  <p className="text-[11px] text-dark/50">
-                    Enter the 12-digit UPI Reference / UTR Number to link payment to your order.
+                    Payable Now:{' '}
+                    <strong className="text-black text-sm tabular-nums">{formatPrice(amountToPayNow)}</strong>{' '}
+                    {paymentMode === 'cod' ? '(₹99 COD Advance Fee)' : '(100% Full Prepaid Order)'}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-4">
-                <div>
-                  <label htmlFor="transactionId" className="block text-[10px] uppercase tracking-wider text-dark/60 mb-1">
-                    12-Digit UPI Transaction ID / UTR Number *
-                  </label>
-                  <input
-                    id="transactionId"
-                    type="text"
-                    required
-                    maxLength={22}
-                    placeholder="E.G. 432198765432"
-                    value={transactionId}
-                    onChange={(e) => setTransactionId(e.target.value)}
-                    className="w-full bg-white border border-black/25 px-4 py-3 text-sm font-mono tracking-widest uppercase focus:outline-none focus:border-black font-bold"
-                  />
-                  <p className="text-[10px] text-dark/45 mt-1.5">
-                    💡 <em>Where to find:</em> Open Google Pay, PhonePe, or Paytm &gt; Payment History &gt; Click SKAUNS Transaction &gt; Copy 12-digit UPI Ref / UTR No.
+                <div className="bg-[#f7f7f5] border border-black/10 p-4 space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[10px] uppercase tracking-widest font-bold text-dark">
+                      Razorpay Verified Gateway
+                    </span>
+                    <span className="text-[10px] uppercase tracking-wider text-emerald-800 font-bold">
+                      256-Bit SSL • Instant Confirmation
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-dark/70 leading-relaxed">
+                    Click the button below to open the official Razorpay payment modal. You can pay seamlessly with{' '}
+                    <strong className="text-dark">UPI (GPay, PhonePe, Paytm, BHIM)</strong>,{' '}
+                    <strong className="text-dark">Debit / Credit Cards</strong>,{' '}
+                    <strong className="text-dark">NetBanking</strong>, or{' '}
+                    <strong className="text-dark">Wallets</strong>—no manual UTR entry required.
                   </p>
-                </div>
-
-                {/* Optional Screenshot upload */}
-                <div>
-                  <label htmlFor="screenshotUpload" className="block text-[10px] uppercase tracking-wider text-dark/60 mb-1">
-                    Payment Screenshot (Optional, for expedited clearance)
-                  </label>
-                  <input
-                    id="screenshotUpload"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleScreenshotChange}
-                    className="block w-full text-xs text-dark/60 file:mr-4 file:py-2 file:px-4 file:border-0 file:text-xs file:font-mono file:font-bold file:bg-black file:text-white hover:file:bg-black/80 cursor-pointer"
-                  />
-                  {screenshotLoading && (
-                    <div className="mt-2 text-[10px] text-amber-700 font-bold flex items-center gap-1.5 animate-pulse">
-                      <span>⏳</span> Compressing and optimizing screenshot for fast cloud upload...
-                    </div>
-                  )}
-                  {screenshotPreview && !screenshotLoading && (
-                    <div className="mt-2 flex items-center gap-3 bg-emerald-50 border border-emerald-300 p-2">
-                      <img src={screenshotPreview} alt="Screenshot Preview" className="w-14 h-14 object-cover border border-emerald-400" />
-                      <div>
-                        <span className="text-[11px] text-emerald-800 font-bold block">✓ Screenshot ready for verification</span>
-                        <span className="text-[10px] text-emerald-600 block">{screenshotFile?.name} ({Math.round(screenshotPreview.length / 1024)} KB)</span>
-                      </div>
-                    </div>
-                  )}
                 </div>
 
                 {/* Error Banner if any */}
                 {errorMsg && (
-                  <div className="p-3 bg-red-50 border border-red-300 text-red-700 text-xs font-bold">
+                  <div role="alert" className="p-3 bg-red-50 border border-red-300 text-red-700 text-xs font-bold">
                     ⚠ {errorMsg}
                   </div>
                 )}
 
-                {/* Final Submit CTA */}
+                {/* Primary Razorpay Payment CTA */}
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-black text-white py-4 font-mono text-xs uppercase tracking-[0.25em] font-bold hover:bg-black/85 transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 mt-4"
+                  className="w-full bg-black text-white py-4 font-mono text-xs uppercase tracking-[0.22em] font-bold hover:bg-black/85 transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>
                       <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Authenticating Transaction...
+                      {paymentStage || 'Processing Secure Payment...'}
                     </>
                   ) : (
-                    `Confirm Order & Submit UTR →`
+                    `Pay ${formatPrice(amountToPayNow)} Securely via Razorpay →`
                   )}
                 </button>
 
-                <p className="font-mono text-[9px] text-dark/45 text-center leading-relaxed">
-                  By clicking confirm, you acknowledge our <Link to="/terms" className="underline hover:text-black">Terms</Link>,{' '}
-                  <Link to="/shipping-policy" className="underline hover:text-black">Shipping Policy</Link>, and strict{' '}
-                  <Link to="/refund-policy" className="underline hover:text-black font-bold">Refund Policy</Link> (All Sales Final).
+                <p className="font-mono text-[10px] text-dark/50 text-center leading-relaxed">
+                  By proceeding, you agree to our{' '}
+                  <Link to="/terms" className="underline hover:text-black">Terms</Link>,{' '}
+                  <Link to="/shipping-policy" className="underline hover:text-black">Shipping Policy (8–14 Days)</Link>, and{' '}
+                  <Link to="/refund-policy" className="underline hover:text-black font-bold">Refund &amp; Cancellation Policy</Link>.
                 </p>
               </div>
             </div>
@@ -1130,12 +1078,12 @@ export default function Checkout() {
                 <div className="flex justify-between items-center text-dark/60 text-[11px]">
                   <span>Selected Mode:</span>
                   <span className="font-bold uppercase text-dark">
-                    {paymentMode === 'cod' ? 'Cash on Delivery' : 'Prepaid (Full UPI)'}
+                    {paymentMode === 'cod' ? 'Cash on Delivery' : 'Prepaid (Razorpay)'}
                   </span>
                 </div>
                 
                 <div className="flex justify-between items-center text-sm font-bold text-black border-t border-black/10 pt-2">
-                  <span>Payable Now via UPI:</span>
+                  <span>Payable Now via Razorpay:</span>
                   <span className="text-base font-black text-emerald-800">{formatPrice(amountToPayNow)}</span>
                 </div>
 
@@ -1151,15 +1099,15 @@ export default function Checkout() {
               <div className="space-y-2 text-[10px] text-dark/50 pt-2">
                 <div className="flex items-center gap-2">
                   <span>✦</span>
+                  <span>256-bit SSL encrypted checkout powered by Razorpay</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span>✦</span>
                   <span>Discreet carbon black vacuum-sealed packaging</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span>✦</span>
-                  <span>Direct Airway Bill (AWB) SMS & Email tracking</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span>✦</span>
-                  <span>Zero-cancellation collector archive policy</span>
+                  <span>Direct Airway Bill (AWB) SMS &amp; Email tracking (8–14 Days)</span>
                 </div>
               </div>
 
