@@ -32,9 +32,9 @@ export default function ShippingPolicy() {
           <div className="flex flex-wrap items-center gap-4 sm:gap-8 font-mono text-xs text-dark/50">
             <span>Coverage: <strong>Pan-India (19,000+ PIN Codes)</strong></span>
             <span>✦</span>
-            <span>Hub: <strong>Faridabad, Haryana</strong></span>
+            <span>Hub: <strong>NIT Faridabad, Haryana – 121001</strong></span>
             <span>✦</span>
-            <span>Entity: <strong>SKAUNS APPAREL (Prop. Sushma)</strong></span>
+            <span>Brand: <strong>SKAUNS (Prop. Sushma)</strong></span>
           </div>
         </div>
 
@@ -72,7 +72,7 @@ export default function ShippingPolicy() {
             </h2>
             <div className="space-y-3">
               <p>
-                <strong>SKAUNS APPAREL</strong> (Proprietor: <strong>Sushma</strong>) provides insured domestic logistics across all 28 States and 8 Union Territories of the Republic of India, covering over 19,000+ postal PIN codes through enterprise air express courier partnerships.
+                <strong>SKAUNS</strong> (Proprietor: <strong>Sushma</strong>, operating from 2045, Jawahar Colony, NIT Faridabad, Haryana – 121001, India) provides insured domestic logistics across all 28 States and 8 Union Territories of the Republic of India, covering over 19,000+ postal PIN codes through enterprise air express courier partnerships.
               </p>
               <p>
                 We do not currently offer automated international checkout; overseas orders require manual coordination with our core operations desk at <a href="mailto:skauns.help@gmail.com" className="underline font-bold text-black">skauns.help@gmail.com</a> or <a href="tel:+918595775883" className="underline font-bold text-black">+91 85957 75883</a>.
@@ -253,7 +253,7 @@ export default function ShippingPolicy() {
             </h2>
             <div className="space-y-3">
               <p>
-                SKAUNS APPAREL (Proprietor: Sushma) shall not be held liable for failure or delay in logistics delivery caused by events beyond our reasonable control, including natural disasters, cyclones, floods, strikes, curfews, civil unrest, regional lockdowns, or national supply-chain blockades. In such scenarios, dispatch updates will be broadcast via email. For shipping queries, contact <a href="mailto:skauns.help@gmail.com" className="underline font-bold text-black">skauns.help@gmail.com</a> or <a href="tel:+918595775883" className="underline font-bold text-black">+91 85957 75883</a>.
+                SKAUNS (Proprietor: Sushma · 2045, Jawahar Colony, NIT Faridabad, Haryana – 121001, India) shall not be held liable for failure or delay in logistics delivery caused by events beyond our reasonable control, including natural disasters, cyclones, floods, strikes, curfews, civil unrest, regional lockdowns, or national supply-chain blockades. In such scenarios, dispatch updates will be broadcast via email. For shipping queries, contact <a href="mailto:skauns.help@gmail.com" className="underline font-bold text-black">skauns.help@gmail.com</a> or <a href="tel:+918595775883" className="underline font-bold text-black">+91 85957 75883</a>.
               </p>
             </div>
           </section>

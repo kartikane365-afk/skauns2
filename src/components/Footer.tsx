@@ -155,7 +155,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="pt-5 border-t border-black/[0.06] flex flex-col sm:flex-row justify-between items-center gap-3.5 text-center sm:text-left">
           <p className="font-manrope font-light text-dark/45 text-[10px] tracking-[0.16em]">
-            © 2026 SKAUNS Apparel (Prop. Sushma) · Faridabad, Haryana, India.
+            © 2026 SKAUNS (Prop. Sushma) · 2045, Jawahar Colony, NIT Faridabad, Haryana – 121001, India.
           </p>
           <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-5 font-manrope text-[10px] text-dark/50 uppercase tracking-[0.2em]">
             <Link to="/privacy" className="hover:text-black transition-colors duration-300">Privacy</Link>

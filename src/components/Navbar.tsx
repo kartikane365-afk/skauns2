@@ -512,7 +512,7 @@ export default function Navbar() {
             </a>
           </div>
           <p className="font-manrope text-[11px] text-dark/45 tracking-[0.14em]">
-            skauns.help@gmail.com · +91 85957 75883 · Faridabad, Haryana
+            skauns.help@gmail.com · +91 85957 75883 · NIT Faridabad, Haryana – 121001
           </p>
         </div>
       </aside>

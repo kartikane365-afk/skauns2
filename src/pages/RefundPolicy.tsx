@@ -32,9 +32,9 @@ export default function RefundPolicy() {
           <div className="flex flex-wrap items-center gap-4 sm:gap-8 font-mono text-xs text-dark/50">
             <span>Policy Status: <strong>Strict All-Sales-Final</strong></span>
             <span>✦</span>
-            <span>Hub: <strong>Faridabad, Haryana</strong></span>
+            <span>Hub: <strong>NIT Faridabad, Haryana – 121001</strong></span>
             <span>✦</span>
-            <span>Entity: <strong>SKAUNS APPAREL (Prop. Sushma)</strong></span>
+            <span>Brand: <strong>SKAUNS (Prop. Sushma)</strong></span>
           </div>
         </div>
 
@@ -222,7 +222,7 @@ export default function RefundPolicy() {
               <p className="text-base font-bold text-black font-mono">
                 <a href="mailto:skauns.help@gmail.com" className="underline">skauns.help@gmail.com</a> · <a href="tel:+918595775883" className="underline">+91 85957 75883</a>
               </p>
-              <p className="text-dark/70 text-[11px]">Proprietor &amp; Grievance Officer: <strong>Sushma</strong> (SKAUNS APPAREL, Faridabad, Haryana, India)</p>
+              <p className="text-dark/70 text-[11px]">Proprietor &amp; Grievance Officer: <strong>Sushma</strong> (SKAUNS · 2045, Jawahar Colony, NIT Faridabad, Haryana – 121001, India)</p>
               <p className="text-dark/60">Include the following required information in your subject and body:</p>
               <ul className="list-disc pl-5 text-dark/70 space-y-1">
                 <li>Subject: <strong>CLAIM: [Your Order ID: SKN-XXXXXX] - Defect Report</strong></li>

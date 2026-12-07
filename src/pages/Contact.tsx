@@ -70,14 +70,16 @@ export default function Contact() {
 
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-dark/40 mb-1">// REGISTERED OPERATIONAL HUB</p>
-                  <p className="font-bold text-dark">SKAUNS APPAREL (Proprietor: Sushma)</p>
-                  <p className="text-dark/70">Faridabad, Haryana, Republic of India</p>
+                  <p className="font-bold text-dark">SKAUNS (Proprietor: Sushma)</p>
+                  <p className="text-dark/70">2045, Jawahar Colony, NIT Faridabad, Haryana – 121001, India</p>
+                  <p className="text-dark/70">Website: <a href="https://skauns.shop" className="underline font-bold text-black">skauns.shop</a></p>
                 </div>
 
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-dark/40 mb-1">// STATUTORY GRIEVANCE CELL</p>
                   <p className="font-bold text-dark">Sushma</p>
                   <p className="text-dark/70 text-[11px]">Proprietor &amp; Designated Grievance Redressal Officer</p>
+                  <p className="text-dark/70">Address: 2045, Jawahar Colony, NIT Faridabad, Haryana – 121001, India</p>
                   <p className="text-dark/70">Email: <a href="mailto:skauns.help@gmail.com" className="underline font-bold text-black">skauns.help@gmail.com</a></p>
                   <p className="text-dark/70">Phone: <a href="tel:+918595775883" className="underline font-bold text-black">+91 85957 75883</a></p>
                   <p className="text-dark/70">Jurisdiction: Faridabad, Haryana, India</p>

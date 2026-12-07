@@ -473,7 +473,7 @@ export default function DropRadar({ targetDate }: DropRadarProps) {
                       type="email"
                       value={rsvpEmail}
                       onChange={(e) => setRsvpEmail(e.target.value)}
-                      placeholder="OPERATOR@SKAUNS.COM"
+                      placeholder="OPERATOR@SKAUNS.SHOP"
                       className="w-full bg-[#f4f4f0]/[0.05] border border-[#f4f4f0]/25 focus:border-[#f4f4f0] px-4 py-3 font-mono text-xs text-[#f4f4f0] placeholder:text-[#f4f4f0]/25 outline-none transition-colors"
                       autoFocus
                     />

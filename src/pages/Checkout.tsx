@@ -94,7 +94,7 @@ export default function Checkout() {
 
   // Merchant UPI Configuration
   const MERCHANT_UPI_ID = '8595775883@kotakbank';
-  const MERCHANT_NAME = 'Sushma (SKAUNS Apparel)';
+  const MERCHANT_NAME = 'Sushma (SKAUNS)';
   const [orderRef] = useState(() => `Order${Math.floor(100000 + Math.random() * 900000)}`);
   const upiPayload = `upi://pay?pa=${MERCHANT_UPI_ID}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${amountToPayNow.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderRef)}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data=${encodeURIComponent(upiPayload)}`;

@@ -30,9 +30,9 @@ export default function Terms() {
             Terms of Service
           </h1>
           <div className="flex flex-wrap items-center gap-4 sm:gap-8 font-mono text-xs text-dark/50">
-            <span>Entity: <strong>SKAUNS APPAREL (Prop. Sushma)</strong></span>
+            <span>Brand: <strong>SKAUNS (Prop. Sushma)</strong></span>
             <span>✦</span>
-            <span>Operating Hub: <strong>Faridabad, Haryana</strong></span>
+            <span>Operating Hub: <strong>NIT Faridabad, Haryana – 121001</strong></span>
             <span>✦</span>
             <span>Governing Law: <strong>Republic of India</strong></span>
           </div>
@@ -44,7 +44,7 @@ export default function Terms() {
             <span>⚠</span> Mandatory Legal Disclosure
           </p>
           <p>
-            Please read these Terms of Service carefully before accessing or using the SKAUNS digital platform (accessible at skauns.com). By accessing the website, placing an order, or transmitting payment, you agree to be bound unconditionally by these terms. If you do not accept all stipulations herein, you must refrain from accessing this platform or purchasing any silhouettes.
+            Please read these Terms of Service carefully before accessing or using the SKAUNS digital platform (accessible at skauns.shop). By accessing the website, placing an order, or transmitting payment, you agree to be bound unconditionally by these terms. If you do not accept all stipulations herein, you must refrain from accessing this platform or purchasing any silhouettes.
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export default function Terms() {
             </h2>
             <div className="space-y-3">
               <p>
-                The domain, website, mobile interface, and e-commerce infrastructure operating under the trade name <strong>SKAUNS</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) are owned and operated by <strong>SKAUNS APPAREL</strong> (Proprietor: <strong>Sushma</strong>), a commercial proprietorship established and operating under the applicable laws of the Republic of India.
+                The domain <strong>skauns.shop</strong>, website, mobile interface, and e-commerce infrastructure operating under the brand name <strong>SKAUNS</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) are owned and operated by <strong>SKAUNS</strong> (Proprietor: <strong>Sushma</strong>), operating from 2045, Jawahar Colony, NIT Faridabad, Haryana – 121001, India under the applicable laws of the Republic of India.
               </p>
               <p>
                 By utilizing this platform, you affirm that you are at least 18 years of age or possess the legal capacity to enter into binding agreements as defined under the <strong>Indian Contract Act, 1872</strong>. If you are under 18 years of age, you may use this platform only under the direct supervision and authorization of a parent or legal guardian.
@@ -168,10 +168,10 @@ export default function Terms() {
             </h2>
             <div className="space-y-3">
               <p>
-                All visual assets, graphic designs, typographic compositions, cyber-sigil artworks, photographs, software source code, trademarks, brand insignia, trade dress, and written documentation on this platform are the sole and exclusive intellectual property of SKAUNS APPAREL, safeguarded under the <strong>Copyright Act, 1957</strong> and the <strong>Trade Marks Act, 1999</strong> of India.
+                All visual assets, graphic designs, typographic compositions, cyber-sigil artworks, photographs, software source code, trademarks, brand insignia, trade dress, and written documentation on this platform are the sole and exclusive intellectual property of SKAUNS, safeguarded under the <strong>Copyright Act, 1957</strong> and the <strong>Trade Marks Act, 1999</strong> of India.
               </p>
               <p>
-                Any unauthorized downloading, reproduction, reverse engineering, imitation, distribution, commercial exploitation, or creation of derivative works without prior written consent from SKAUNS APPAREL is strictly forbidden and subject to civil litigation and criminal copyright prosecution.
+                Any unauthorized downloading, reproduction, reverse engineering, imitation, distribution, commercial exploitation, or creation of derivative works without prior written consent from SKAUNS is strictly forbidden and subject to civil litigation and criminal copyright prosecution.
               </p>
             </div>
           </section>
@@ -186,13 +186,13 @@ export default function Terms() {
             </h2>
             <div className="space-y-3">
               <p>
-                To the maximum extent permitted under applicable law, SKAUNS APPAREL, its founders, directors, employees, affiliates, and logistics partners shall not be held liable for any indirect, incidental, punitive, or consequential damages arising from the use of, or inability to use, this website or purchased items.
+                To the maximum extent permitted under applicable law, SKAUNS, its founders, directors, employees, affiliates, and logistics partners shall not be held liable for any indirect, incidental, punitive, or consequential damages arising from the use of, or inability to use, this website or purchased items.
               </p>
               <p>
-                In any scenario, the total cumulative liability of SKAUNS APPAREL to any customer for any claim arising out of or related to these Terms of Service or any order shall not exceed the actual monetary amount paid by the customer for the specific product giving rise to such claim.
+                In any scenario, the total cumulative liability of SKAUNS to any customer for any claim arising out of or related to these Terms of Service or any order shall not exceed the actual monetary amount paid by the customer for the specific product giving rise to such claim.
               </p>
               <p>
-                You agree to indemnify, defend, and hold harmless SKAUNS APPAREL from and against any third-party claims, liabilities, damages, and legal expenses arising out of your breach of these Terms or violation of any law.
+                You agree to indemnify, defend, and hold harmless SKAUNS from and against any third-party claims, liabilities, damages, and legal expenses arising out of your breach of these Terms or violation of any law.
               </p>
             </div>
           </section>
@@ -207,7 +207,7 @@ export default function Terms() {
             </h2>
             <div className="space-y-3">
               <p>
-                These Terms of Service and any contractual or non-contractual relationship between the user and SKAUNS APPAREL shall be governed by, construed, and enforced in accordance with the substantive laws of the <strong>Republic of India</strong>, without regard to conflict of law principles.
+                These Terms of Service and any contractual or non-contractual relationship between the user and SKAUNS shall be governed by, construed, and enforced in accordance with the substantive laws of the <strong>Republic of India</strong>, without regard to conflict of law principles.
               </p>
               <p>
                 Any dispute, controversy, or claim arising out of or relating to these Terms, including the validity, breach, or termination thereof, shall be subject to the exclusive jurisdiction of the competent civil courts situated at <strong>Faridabad, Haryana, India</strong>.
@@ -228,9 +228,10 @@ export default function Terms() {
                 In compliance with the <strong>Information Technology Act, 2000</strong>, the rules made thereunder, and the <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>, the contact details of the designated Grievance Officer for SKAUNS are provided below:
               </p>
               <div className="bg-[#f5f5f3] border border-black/15 p-5 space-y-1.5 text-xs text-dark/80">
-                <p><strong>Entity:</strong> SKAUNS APPAREL (Proprietor: Sushma)</p>
+                <p><strong>Brand &amp; Entity:</strong> SKAUNS (Proprietor: Sushma)</p>
                 <p><strong>Grievance Redressal Officer:</strong> Sushma</p>
-                <p><strong>Operating Hub & Address:</strong> Faridabad, Haryana, Republic of India</p>
+                <p><strong>Operational Address:</strong> 2045, Jawahar Colony, NIT Faridabad, Haryana – 121001, India</p>
+                <p><strong>Official Website:</strong> <a href="https://skauns.shop" className="text-black underline font-bold">skauns.shop</a></p>
                 <p><strong>Official Help & Grievance Email:</strong> <a href="mailto:skauns.help@gmail.com" className="text-black underline font-bold">skauns.help@gmail.com</a></p>
                 <p><strong>Support Helpline:</strong> <a href="tel:+918595775883" className="text-black underline font-bold">+91 85957 75883</a></p>
                 <p><strong>Official Instagram:</strong> <a href="https://www.instagram.com/skauns.25" target="_blank" rel="noopener noreferrer" className="text-black underline font-bold">@skauns.25</a></p>

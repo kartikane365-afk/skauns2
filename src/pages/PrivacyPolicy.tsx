@@ -31,9 +31,9 @@ export default function PrivacyPolicy() {
             Privacy Policy
           </h1>
           <div className="flex flex-wrap items-center gap-4 sm:gap-8 font-mono text-xs text-dark/50">
-            <span>Entity: <strong>SKAUNS APPAREL (Prop. Sushma)</strong></span>
+            <span>Brand: <strong>SKAUNS (Prop. Sushma)</strong></span>
             <span>✦</span>
-            <span>Operating Hub: <strong>Faridabad, Haryana</strong></span>
+            <span>Operating Hub: <strong>NIT Faridabad, Haryana – 121001</strong></span>
             <span>✦</span>
             <span>Standard: <strong>IT Act 2000 & DPDP Act 2023</strong></span>
           </div>
@@ -62,7 +62,7 @@ export default function PrivacyPolicy() {
             </h2>
             <div className="space-y-3">
               <p>
-                This Privacy Policy outlines the practices and principles of <strong>SKAUNS APPAREL</strong> (Proprietor: <strong>Sushma</strong>; &ldquo;SKAUNS&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;) regarding the collection, handling, storage, transfer, and protection of personal data collected through our digital platform (skauns.com).
+                This Privacy Policy outlines the practices and principles of <strong>SKAUNS</strong> (Proprietor: <strong>Sushma</strong>; &ldquo;we&rdquo;, &ldquo;our&rdquo;) regarding the collection, handling, storage, transfer, and protection of personal data collected through our digital platform (<strong>skauns.shop</strong>).
               </p>
               <p>
                 This policy is formulated in strict compliance with the <strong>Information Technology Act, 2000</strong>, the <strong>Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011</strong>, and aligns with the provisions of the <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong> of the Republic of India.
@@ -228,8 +228,9 @@ export default function PrivacyPolicy() {
               </p>
               <div className="bg-[#f5f5f3] border border-black/15 p-5 space-y-1.5 text-xs text-dark/80">
                 <p><strong>Grievance Redressal Officer:</strong> Sushma</p>
-                <p><strong>Entity:</strong> SKAUNS APPAREL (Proprietor: Sushma)</p>
-                <p><strong>Operating Hub & Address:</strong> Faridabad, Haryana, Republic of India</p>
+                <p><strong>Brand &amp; Entity:</strong> SKAUNS (Proprietor: Sushma)</p>
+                <p><strong>Operational Address:</strong> 2045, Jawahar Colony, NIT Faridabad, Haryana – 121001, India</p>
+                <p><strong>Official Website:</strong> <a href="https://skauns.shop" className="text-black underline font-bold">skauns.shop</a></p>
                 <p><strong>Official Help & Grievance Email:</strong> <a href="mailto:skauns.help@gmail.com" className="text-black underline font-bold">skauns.help@gmail.com</a></p>
                 <p><strong>Phone:</strong> <a href="tel:+918595775883" className="text-black underline font-bold">+91 85957 75883</a></p>
                 <p><strong>Official Instagram:</strong> <a href="https://www.instagram.com/skauns.25" target="_blank" rel="noopener noreferrer" className="text-black underline font-bold">@skauns.25</a></p>
