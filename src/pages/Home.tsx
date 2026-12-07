@@ -496,6 +496,10 @@ export default function Home() {
                   <a href="mailto:skauns.help@gmail.com" className="text-sm sm:text-base font-light text-white/85 hover:text-white transition-colors duration-300 link-underline break-all">skauns.help@gmail.com</a>
                 </div>
                 <div>
+                  <p className="text-[10px] text-white/35 tracking-[0.28em] mb-1.5 uppercase">Helpline</p>
+                  <a href="tel:+918595775883" className="text-sm sm:text-base font-light text-white/85 hover:text-white transition-colors duration-300 link-underline">+91 85957 75883</a>
+                </div>
+                <div>
                   <p className="uppercase tracking-[0.28em] text-white/35 text-[10px] mb-1.5">Social</p>
                   <div className="flex flex-wrap gap-4 sm:gap-6 text-white/55">
                     <a

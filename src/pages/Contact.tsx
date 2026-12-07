@@ -62,21 +62,24 @@ export default function Contact() {
 
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-dark/40 mb-1">// TELEPHONE & HELPLINE</p>
-                  <p className="text-base font-bold text-dark">+91 98710 44291</p>
+                  <a href="tel:+918595775883" className="text-base font-bold text-dark hover:underline block">
+                    +91 85957 75883
+                  </a>
                   <p className="text-dark/40 text-[10px] mt-0.5">Hours: Monday to Saturday, 10:00 AM – 6:00 PM IST</p>
                 </div>
 
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-dark/40 mb-1">// REGISTERED OPERATIONAL HUB</p>
-                  <p className="font-bold text-dark">SKAUNS APPAREL (Kartikane Parihar)</p>
+                  <p className="font-bold text-dark">SKAUNS APPAREL (Proprietor: Sushma)</p>
                   <p className="text-dark/70">Faridabad, Haryana, Republic of India</p>
                 </div>
 
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-dark/40 mb-1">// STATUTORY GRIEVANCE CELL</p>
-                  <p className="font-bold text-dark">Kartikane Parihar</p>
-                  <p className="text-dark/70 text-[11px]">Designated Grievance Redressal Officer</p>
+                  <p className="font-bold text-dark">Sushma</p>
+                  <p className="text-dark/70 text-[11px]">Proprietor &amp; Designated Grievance Redressal Officer</p>
                   <p className="text-dark/70">Email: <a href="mailto:skauns.help@gmail.com" className="underline font-bold text-black">skauns.help@gmail.com</a></p>
+                  <p className="text-dark/70">Phone: <a href="tel:+918595775883" className="underline font-bold text-black">+91 85957 75883</a></p>
                   <p className="text-dark/70">Jurisdiction: Faridabad, Haryana, India</p>
                   <p className="text-dark/40 text-[10px] mt-0.5">Statutory compliance under Consumer Protection (E-Commerce) Rules, 2020</p>
                 </div>

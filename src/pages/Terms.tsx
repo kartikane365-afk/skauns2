@@ -30,7 +30,7 @@ export default function Terms() {
             Terms of Service
           </h1>
           <div className="flex flex-wrap items-center gap-4 sm:gap-8 font-mono text-xs text-dark/50">
-            <span>Entity: <strong>SKAUNS APPAREL (Kartikane Parihar)</strong></span>
+            <span>Entity: <strong>SKAUNS APPAREL (Prop. Sushma)</strong></span>
             <span>✦</span>
             <span>Operating Hub: <strong>Faridabad, Haryana</strong></span>
             <span>✦</span>
@@ -61,7 +61,7 @@ export default function Terms() {
             </h2>
             <div className="space-y-3">
               <p>
-                The domain, website, mobile interface, and e-commerce infrastructure operating under the trade name <strong>SKAUNS</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) are owned and operated by <strong>SKAUNS APPAREL</strong>, a commercial entity established and existing under the applicable laws of the Republic of India.
+                The domain, website, mobile interface, and e-commerce infrastructure operating under the trade name <strong>SKAUNS</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) are owned and operated by <strong>SKAUNS APPAREL</strong> (Proprietor: <strong>Sushma</strong>), a commercial proprietorship established and operating under the applicable laws of the Republic of India.
               </p>
               <p>
                 By utilizing this platform, you affirm that you are at least 18 years of age or possess the legal capacity to enter into binding agreements as defined under the <strong>Indian Contract Act, 1872</strong>. If you are under 18 years of age, you may use this platform only under the direct supervision and authorization of a parent or legal guardian.
@@ -79,7 +79,7 @@ export default function Terms() {
             </h2>
             <div className="space-y-3">
               <p>
-                SKAUNS garments are produced in strict, small-batch limited editions spanning Heavyweight Boxy Tees (240 GSM), Cotton Blend Knit Waffles (240 GSM), and Pure Cotton Heavyweight Hoodies (360 GSM). 
+                SKAUNS garments are produced in strict, small-batch limited editions spanning Heavyweight Boxy Tees (240 GSM), Cotton Blend Knit Waffles (240 GSM), Distressed Boxy Hoodies (350 GSM), Pure Cotton Heavyweight Hoodies (360 GSM), and Pure Cotton Wide-Leg Joggers (360 GSM).
               </p>
               <ul className="list-disc pl-5 space-y-2 text-dark/70">
                 <li>
@@ -143,17 +143,17 @@ export default function Terms() {
               Section 05 // Order Policy
             </span>
             <h2 className="font-syne font-black text-xl sm:text-2xl uppercase tracking-tight text-dark mb-4">
-              5. Strict All-Sales-Final & Cancellation Policy
+              5. Limited-Drop Order, Cancellation &amp; Refund Policy
             </h2>
             <div className="space-y-3">
               <p className="bg-[#fafafa] p-4 border border-black/10 text-black font-bold">
-                NOTICE: Due to the high-velocity, small-batch collector nature of SKAUNS garments, ALL TRANSACTIONS ARE STRICTLY FINAL. WE DO NOT ENTERTAIN CANCELLATIONS, RETURNS, OR SIZE EXCHANGES ONCE AN ORDER HAS BEEN PROCESSED.
+                NOTICE: Due to the small-batch, limited-run collector nature of SKAUNS garments, we do not entertain returns or size exchanges for change of mind or sizing errors. Verified defective, damaged-in-transit, or incorrectly dispatched orders are eligible for free replacement or a full refund to the original payment source within 5–7 business days.
               </p>
               <p>
-                Once an order is confirmed, inventory units are locked, electronic manifests are issued to our warehouse logistics queue, and vacuum-sealed dispatch packing commences. Consequently, orders cannot be cancelled or altered after checkout.
+                Once an order is packed and handed over to our logistics partner, it cannot be cancelled or altered. Pre-dispatch cancellation requests submitted within 60 minutes of checkout are reviewed prior to warehouse dispatch and, if approved, refunded to the original payment method within 5–7 business days.
               </p>
               <p>
-                The sole exemption applies to verifiable transit damages or dispatch of an incorrect silhouette, governed strictly by our <Link to="/refund-policy" className="underline font-bold text-black">Refund & Cancellation Policy</Link> requiring mandatory continuous unboxing video evidence.
+                All transit damage, defect, and refund claims are governed transparently by our <Link to="/refund-policy" className="underline font-bold text-black">Refund &amp; Cancellation Policy</Link> requiring continuous unboxing video evidence within 48 hours of delivery.
               </p>
             </div>
           </section>
@@ -228,11 +228,11 @@ export default function Terms() {
                 In compliance with the <strong>Information Technology Act, 2000</strong>, the rules made thereunder, and the <strong>Consumer Protection (E-Commerce) Rules, 2020</strong>, the contact details of the designated Grievance Officer for SKAUNS are provided below:
               </p>
               <div className="bg-[#f5f5f3] border border-black/15 p-5 space-y-1.5 text-xs text-dark/80">
-                <p><strong>Entity:</strong> SKAUNS APPAREL (Prop. Kartikane Parihar)</p>
-                <p><strong>Grievance Redressal Officer:</strong> Kartikane Parihar</p>
+                <p><strong>Entity:</strong> SKAUNS APPAREL (Proprietor: Sushma)</p>
+                <p><strong>Grievance Redressal Officer:</strong> Sushma</p>
                 <p><strong>Operating Hub & Address:</strong> Faridabad, Haryana, Republic of India</p>
                 <p><strong>Official Help & Grievance Email:</strong> <a href="mailto:skauns.help@gmail.com" className="text-black underline font-bold">skauns.help@gmail.com</a></p>
-                <p><strong>Support Helpline:</strong> +91 98710 44291</p>
+                <p><strong>Support Helpline:</strong> <a href="tel:+918595775883" className="text-black underline font-bold">+91 85957 75883</a></p>
                 <p><strong>Official Instagram:</strong> <a href="https://www.instagram.com/skauns.25" target="_blank" rel="noopener noreferrer" className="text-black underline font-bold">@skauns.25</a></p>
                 <p><strong>Working Hours:</strong> Monday through Saturday, 10:00 AM – 6:00 PM IST</p>
                 <p><strong>Acknowledgment Time:</strong> Within 48 business hours</p>

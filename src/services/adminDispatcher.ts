@@ -114,7 +114,8 @@ export function buildOrderVerificationCode(params: {
   const dateStamp = `${getPart('year')}${getPart('month')}${getPart('day')}-${getPart('hour')}${getPart('minute')}`;
 
   const itemCount = params.items.reduce((sum, it) => sum + it.quantity, 0);
-  const modeTag = params.paymentMode === 'cod' ? 'COD99' : 'PREPAID';
+  const isFullCod = params.paymentMode === 'cod' && params.amountPaidNow === 0;
+  const modeTag = params.paymentMode === 'cod' ? (isFullCod ? 'COD' : 'COD99') : 'PREPAID';
   const shortHash = Math.random().toString(36).substring(2, 6).toUpperCase();
   const orderCode = `SKN-${dateStamp}-${modeTag}-${itemCount}QTY-${shortHash}`;
 
@@ -139,12 +140,12 @@ export function buildOrderVerificationCode(params: {
     `PRODUCTS ORDERED (${itemCount} UNITS):`,
     itemsText,
     `------------------------------------------------------------`,
-    `PAYMENT MODE: ${params.paymentMode === 'cod' ? 'COD (₹99 Advance Verified)' : 'PREPAID (Full UPI)'}`,
+    `PAYMENT MODE: ${isFullCod ? 'Cash on Delivery (100% COD — ₹0 Upfront)' : params.paymentMode === 'cod' ? 'COD (₹99 Advance Verified)' : 'PREPAID (Full Online Payment)'}`,
     `SUBTOTAL    : ₹${params.subtotal}${params.discount > 0 ? ` | DISCOUNT (${params.discountCode}): -₹${params.discount}` : ''}`,
     `TOTAL VALUE : ₹${params.totalOrderValue}`,
-    `PAID VIA UPI: ₹${params.amountPaidNow}`,
+    `PAID ONLINE : ₹${params.amountPaidNow}`,
     `COD BALANCE : ₹${params.balanceOnDelivery}`,
-    `UPI UTR / ID: ${params.transactionId}`,
+    `REFERENCE   : ${params.transactionId}`,
     `============================================================`,
   ];
 
@@ -189,17 +190,24 @@ export async function dispatchOrderConfirmationToAdmin(order: OrderDispatchData)
     )
     .join('\n');
 
+  const isFullCod = order.paymentMode === 'cod' && order.amountPaidNow === 0;
   const payload = {
-    _subject: `[SKAUNS ORDER CODE: ${order.orderCode}] ₹${order.amountPaidNow} PAID (${order.paymentMode.toUpperCase()})`,
+    _subject: isFullCod
+      ? `[SKAUNS COD ORDER: ${order.orderCode}] ₹${order.totalOrderValue} (100% COD)`
+      : `[SKAUNS ORDER CODE: ${order.orderCode}] ₹${order.amountPaidNow} PAID (${order.paymentMode.toUpperCase()})`,
     _template: 'table',
     _captcha: 'false',
     GENERATED_ORDER_CODE: order.orderCode,
     ORDER_ID: order.orderId,
     EXACT_TIMESTAMP_IST: order.timestamp,
     EXACT_TIMESTAMP_ISO: order.isoTimestamp,
-    UPI_TRANSACTION_ID_UTR: order.transactionId,
-    PAYMENT_MODE: order.paymentMode === 'cod' ? 'Cash On Delivery (₹99 Advance Paid)' : 'Prepaid (Full UPI Paid)',
-    AMOUNT_PAID_VIA_UPI: `₹${order.amountPaidNow}`,
+    PAYMENT_REFERENCE: order.transactionId,
+    PAYMENT_MODE: isFullCod
+      ? 'Cash On Delivery (100% COD — ₹0 Upfront)'
+      : order.paymentMode === 'cod'
+        ? 'Cash On Delivery (₹99 Advance Paid)'
+        : 'Prepaid (Full Online Payment)',
+    AMOUNT_PAID_ONLINE: `₹${order.amountPaidNow}`,
     BALANCE_PAYABLE_AT_DELIVERY: `₹${order.balanceOnDelivery}`,
     TOTAL_ORDER_VALUE: `₹${order.totalOrderValue}`,
     DISCOUNT_APPLIED: order.discount ? `-₹${order.discount} (${order.discountCode || 'PROMO'})` : 'None',

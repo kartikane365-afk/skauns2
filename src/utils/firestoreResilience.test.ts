@@ -14,11 +14,13 @@ import {
   isFirestoreUnavailableError,
   isSystemConfigProduct,
   mergeCloudProducts,
+  migrateLegacyCatalogSpecs,
   migrateLegacyCategoryPrice,
   pickNewestCloudValue,
+  supportsXxlSize,
   type CloudProductRecord,
 } from './firestoreResilience';
-import type { Product } from '../data/products';
+import { products as liveCatalogProducts, type Product } from '../data/products';
 
 const makeProduct = (id: string, overrides: Partial<Product> = {}): Product => ({
   id,
@@ -235,5 +237,74 @@ test('migrateLegacyCategoryPrice upgrades stale Distressed Boxy Hoodie (1499->19
   );
   assert.equal(merged.products.find((p) => p.id === 'd1')?.price, 1999);
   assert.equal(merged.products.find((p) => p.id === 'j1')?.price, 1499);
+});
+
+test('supportsXxlSize and migrateLegacyCatalogSpecs enforce S-XL everywhere except Boxy Tees and Black Joggers and upgrade GSM/fabric specs', () => {
+  const staleDistressed = makeProduct('d1', {
+    category: 'Distressed Boxy Hoodie',
+    price: 1499,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    description: 'Heavyweight 360 GSM acid-washed charcoal distressed boxy hoodie.',
+    color: 'Acid Washed Charcoal',
+  });
+  const staleGreyJogger = makeProduct('jg1', {
+    category: 'Joggers',
+    price: 1399,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    description: 'Heavyweight 360 GSM heather grey fleece wide-leg sweatpants.',
+    color: 'Heather Grey / Pitch Black',
+  });
+  const staleBlackJogger = makeProduct('jb1', {
+    category: 'Joggers',
+    price: 1399,
+    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    description: 'Pitch black 360 GSM heavyweight fleece wide-leg joggers.',
+    color: 'Pitch Black / Stark White',
+  });
+  const boxyTee = makeProduct('t1', {
+    category: 'Tees',
+    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    color: 'Raw Bone / Off-White',
+  });
+
+  assert.equal(supportsXxlSize(boxyTee), true);
+  assert.equal(supportsXxlSize(staleBlackJogger), true);
+  assert.equal(supportsXxlSize(staleGreyJogger), false);
+  assert.equal(supportsXxlSize(staleDistressed), false);
+
+  const migratedDistressed = migrateLegacyCatalogSpecs(staleDistressed);
+  assert.deepEqual(migratedDistressed.sizes, ['S', 'M', 'L', 'XL']);
+  assert.match(migratedDistressed.description, /350 GSM/i);
+  assert.match(migratedDistressed.description, /cotton terry/i);
+  assert.doesNotMatch(migratedDistressed.description, /pure cotton/i);
+
+  const migratedGreyJogger = migrateLegacyCatalogSpecs(staleGreyJogger);
+  assert.deepEqual(migratedGreyJogger.sizes, ['S', 'M', 'L', 'XL']);
+  assert.match(migratedGreyJogger.description, /360 GSM pure cotton/i);
+
+  const migratedBlackJogger = migrateLegacyCatalogSpecs(staleBlackJogger);
+  assert.deepEqual(migratedBlackJogger.sizes, ['S', 'M', 'L', 'XL', 'XXL']);
+  assert.match(migratedBlackJogger.description, /360 GSM pure cotton/i);
+});
+
+test('live catalog enforces exact GSM, cotton specs, and S-XL / S-XXL sizing rules across all products', () => {
+  for (const prod of liveCatalogProducts) {
+    if (supportsXxlSize(prod)) {
+      assert.deepEqual(prod.sizes, ['S', 'M', 'L', 'XL', 'XXL'], `Expected S-XXL for ${prod.id}`);
+    } else {
+      assert.deepEqual(prod.sizes, ['S', 'M', 'L', 'XL'], `Expected S-XL for ${prod.id}`);
+    }
+
+    if (prod.category === 'Distressed Boxy Hoodie') {
+      assert.match(prod.description, /350 GSM/i, `Expected 350 GSM on ${prod.id}`);
+      assert.match(prod.description, /cotton terry/i, `Expected cotton terry on ${prod.id}`);
+      assert.doesNotMatch(prod.description, /pure cotton/i, `Must not claim pure cotton on ${prod.id}`);
+    }
+
+    if (prod.category === 'Joggers') {
+      assert.match(prod.description, /360 GSM pure cotton/i, `Expected 360 GSM pure cotton on ${prod.id}`);
+      assert.doesNotMatch(prod.description, /\bfleece\b/i, `Must not say fleece on ${prod.id}`);
+    }
+  }
 });
 

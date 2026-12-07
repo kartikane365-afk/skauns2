@@ -38,8 +38,8 @@ export default function FitAdvisor({ initialCategory = 'tees' }: FitAdvisorProps
 
   // Sizing Algorithm
   const recommendation = useMemo(
-    () => calculateFitRecommendation({ heightCm, weightKg, drape }),
-    [heightCm, weightKg, drape],
+    () => calculateFitRecommendation({ heightCm, weightKg, drape, category }),
+    [heightCm, weightKg, drape, category],
   );
 
   const handleUnitToggle = (unit: UnitSystem) => {

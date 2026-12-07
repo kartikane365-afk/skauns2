@@ -178,6 +178,24 @@ export default function Navbar() {
             : 'bg-white/95 backdrop-blur-md border-b border-black/[0.08] shadow-[0_1px_24px_rgba(0,0,0,0.04)]'
         }`}
       >
+        {/* Top Moving Announcement Banner — visible only on product view */}
+        {pathname.startsWith('/product/') && (
+          <div
+            className="w-full bg-[#0a0a0a] text-white border-b border-white/10 h-7 sm:h-8 flex items-center overflow-hidden select-none"
+            role="region"
+            aria-label="Store announcement"
+          >
+            <div className="marquee flex w-max whitespace-nowrap font-manrope font-medium text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-white/95">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <span key={i} className="inline-flex items-center gap-6 px-6">
+                  <span>FREE DELIVERY ON ANY ORDER</span>
+                  <span aria-hidden="true" className="text-white/35">✦</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Scroll progress bar (visible only once scrolled onto white header) */}
         <div
           className={`absolute bottom-0 left-0 h-[1.5px] bg-black/60 transition-all duration-150 ease-linear ${
@@ -494,7 +512,7 @@ export default function Navbar() {
             </a>
           </div>
           <p className="font-manrope text-[11px] text-dark/45 tracking-[0.14em]">
-            skauns.help@gmail.com · Faridabad, Haryana
+            skauns.help@gmail.com · +91 85957 75883 · Faridabad, Haryana
           </p>
         </div>
       </aside>

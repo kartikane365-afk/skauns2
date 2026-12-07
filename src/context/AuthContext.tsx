@@ -112,9 +112,9 @@ function loadLocalUsers(): StoredUserRecord[] {
   if (!hasMaster) {
     list.unshift({
       id: 'usr_master_admin',
-      fullName: 'Kartikane Parihar',
+      fullName: 'Sushma',
       email: MASTER_ADMIN_EMAIL,
-      phone: '9871044291',
+      phone: '8595775883',
       role: 'admin',
       createdAt: new Date().toISOString(),
       passwordHash: hashPassword(DEFAULT_MASTER_PASS),
@@ -419,12 +419,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ) {
           try {
             const cred = await createUserWithEmailAndPassword(firebaseAuth, cleanEmail, password);
-            await fbUpdateProfile(cred.user, { displayName: 'Kartikane Parihar' });
+            await fbUpdateProfile(cred.user, { displayName: 'Sushma' });
             const profile: AuthUser = {
               id: cred.user.uid,
-              fullName: 'Kartikane Parihar',
+              fullName: 'Sushma',
               email: cleanEmail,
-              phone: '9871044291',
+              phone: '8595775883',
               role: 'admin',
               createdAt: new Date().toISOString(),
             };

@@ -136,10 +136,10 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
     id: 'Distressed Boxy Hoodie',
     name: 'Distressed Boxy Hoodie',
     navLabel: 'Shop Distressed',
-    subtitle: 'Heavyweight Distressed Boxy Cut',
-    sectionSubtitle: 'Distressed Boxy Heavyweight',
+    subtitle: '350 GSM Cotton Terry Distressed Cut',
+    sectionSubtitle: '350 GSM Distressed Boxy Terry',
     watermark: 'DISTRESSED',
-    gsm: '360 GSM',
+    gsm: '350 GSM',
     defaultPrice: 1999,
     orderIndex: 1,
   },
@@ -158,8 +158,8 @@ export const DEFAULT_CATEGORIES: CategoryConfig[] = [
     id: 'Joggers',
     name: 'Wide-Leg Joggers',
     navLabel: 'Shop Joggers',
-    subtitle: '360 GSM Heavyweight Wide-Leg Fleece',
-    sectionSubtitle: '360 GSM Heavyweight Wide-Leg Fleece',
+    subtitle: 'Pure Cotton 360 GSM Wide-Leg',
+    sectionSubtitle: 'Pure Cotton 360 GSM Wide-Leg',
     watermark: 'JOGGERS',
     gsm: '360 GSM',
     defaultPrice: 1499,
@@ -199,8 +199,8 @@ export const DEFAULT_SECTION_BANNERS: SectionBannerConfig[] = [
     categoryId: 'Distressed Boxy Hoodie',
     title: 'DISTRESSED',
     categoryName: 'Distressed Boxy Cut',
-    gsm: '360 GSM',
-    coolLine: 'Acid-washed charcoal heavyweight fleece with raw distressed hems and gothic skull-dagger back artwork.',
+    gsm: '350 GSM',
+    coolLine: 'Acid-washed charcoal 350 GSM heavyweight cotton terry with raw distressed hems and gothic skull-dagger back artwork.',
     image: '/banners/campaign/campaign-distressed-faith.png',
     objectPosition: 'object-[center_42%]',
     theme: 'dark',
@@ -226,9 +226,9 @@ export const DEFAULT_SECTION_BANNERS: SectionBannerConfig[] = [
     id: 'banner-joggers',
     categoryId: 'Joggers',
     title: 'JOGGERS',
-    categoryName: 'Wide-Leg Heavyweight Fleece',
+    categoryName: 'Pure Cotton Wide-Leg',
     gsm: '360 GSM',
-    coolLine: 'Heavyweight 360 GSM wide-leg drape with full-leg cybersigil dragon and cathedral spire artwork.',
+    coolLine: '360 GSM pure cotton heavyweight wide-leg drape with full-leg cybersigil dragon and cathedral spire artwork.',
     image: '/banners/campaign/campaign-jogger-dragon.png',
     objectPosition: 'object-[center_52%]',
     theme: 'dark',
@@ -267,7 +267,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlideConfig[] = [
     headlineStyle: 'armor',
     ctaText: 'Shop This Jogger',
     ctaLink: '/product/jogger-cathedral-spire-twin',
-    badgeTitle: '360 GSM Wide-Leg Fleece',
+    badgeTitle: '360 GSM Pure Cotton',
     badgeSubtitle: 'Direct Piece · 01',
     label: '01 · CATHEDRAL',
     orderIndex: 0,
@@ -343,7 +343,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlideConfig[] = [
     headlineStyle: 'armor',
     ctaText: 'Shop This Jogger',
     ctaLink: '/product/jogger-tribal-fang-black',
-    badgeTitle: '360 GSM Heavyweight Fleece',
+    badgeTitle: '360 GSM Pure Cotton',
     badgeSubtitle: 'Yokohama Deck · 05',
     label: '05 · TRIBAL',
     orderIndex: 4,
@@ -419,7 +419,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlideConfig[] = [
     headlineStyle: 'armor',
     ctaText: 'Shop This Jogger',
     ctaLink: '/product/jogger-cyber-dragon-heather-grey',
-    badgeTitle: 'Heather Grey 360 GSM',
+    badgeTitle: 'Heather Grey 360 GSM Pure Cotton',
     badgeSubtitle: 'Stairwell Nocturne · 09',
     label: '09 · DRAGON',
     orderIndex: 8,
@@ -457,7 +457,7 @@ export const DEFAULT_HERO_SLIDES: HeroSlideConfig[] = [
     headlineStyle: 'avant',
     ctaText: 'Shop Distressed Hoodie',
     ctaLink: '/product/distressed-faith-sons-skull-hoodie',
-    badgeTitle: 'Acid-Wash 360 GSM Cut',
+    badgeTitle: 'Acid-Wash 350 GSM Cut',
     badgeSubtitle: 'Direct Piece · 11',
     label: '11 · DISTRESSED',
     orderIndex: 10,
@@ -678,7 +678,34 @@ function mergeDefaultCategories(cloudOrSaved: CategoryConfig[]): CategoryConfig[
   const map = new Map<string, CategoryConfig>();
   cloudOrSaved.forEach((c) => {
     if (!deletedCats.has(c.id)) {
-      map.set(c.id, c);
+      let nextCat = c;
+      if (nextCat.id === 'Distressed Boxy Hoodie') {
+        nextCat = {
+          ...nextCat,
+          gsm: nextCat.gsm === '360 GSM' ? '350 GSM' : nextCat.gsm,
+          subtitle:
+            nextCat.subtitle === 'Heavyweight Distressed Boxy Cut'
+              ? '350 GSM Cotton Terry Distressed Cut'
+              : nextCat.subtitle,
+          sectionSubtitle:
+            nextCat.sectionSubtitle === 'Distressed Boxy Heavyweight'
+              ? '350 GSM Distressed Boxy Terry'
+              : nextCat.sectionSubtitle,
+          defaultPrice: nextCat.defaultPrice === 1499 ? 1999 : nextCat.defaultPrice,
+        };
+      } else if (nextCat.id === 'Joggers') {
+        nextCat = {
+          ...nextCat,
+          subtitle: nextCat.subtitle.includes('Fleece')
+            ? 'Pure Cotton 360 GSM Wide-Leg'
+            : nextCat.subtitle,
+          sectionSubtitle: nextCat.sectionSubtitle.includes('Fleece')
+            ? 'Pure Cotton 360 GSM Wide-Leg'
+            : nextCat.sectionSubtitle,
+          defaultPrice: nextCat.defaultPrice === 1399 ? 1499 : nextCat.defaultPrice,
+        };
+      }
+      map.set(nextCat.id, nextCat);
     }
   });
   DEFAULT_CATEGORIES.forEach((defCat) => {
@@ -687,6 +714,45 @@ function mergeDefaultCategories(cloudOrSaved: CategoryConfig[]): CategoryConfig[
     }
   });
   return sortCategoriesByCanonicalOrder(Array.from(map.values()));
+}
+
+function migrateLegacyBanners(list: SectionBannerConfig[]): SectionBannerConfig[] {
+  return list.map((b) => {
+    if (b.categoryId === 'Distressed Boxy Hoodie') {
+      return {
+        ...b,
+        gsm: b.gsm === '360 GSM' ? '350 GSM' : b.gsm,
+        coolLine: b.coolLine.includes('heavyweight fleece')
+          ? 'Acid-washed charcoal 350 GSM heavyweight cotton terry with raw distressed hems and gothic skull-dagger back artwork.'
+          : b.coolLine,
+      };
+    }
+    if (b.categoryId === 'Joggers') {
+      return {
+        ...b,
+        categoryName: b.categoryName.includes('Fleece') ? 'Pure Cotton Wide-Leg' : b.categoryName,
+        coolLine: b.coolLine.startsWith('Heavyweight 360 GSM wide-leg drape')
+          ? '360 GSM pure cotton heavyweight wide-leg drape with full-leg cybersigil dragon and cathedral spire artwork.'
+          : b.coolLine,
+      };
+    }
+    return b;
+  });
+}
+
+function migrateLegacyHeroSlides(list: HeroSlideConfig[]): HeroSlideConfig[] {
+  return list.map((slide) => {
+    if (slide.id === 'hero-11' && slide.badgeTitle.includes('360 GSM')) {
+      return { ...slide, badgeTitle: slide.badgeTitle.replace('360 GSM', '350 GSM') };
+    }
+    if ((slide.id === 'hero-1' || slide.id === 'hero-5') && slide.badgeTitle.includes('Fleece')) {
+      return { ...slide, badgeTitle: '360 GSM Pure Cotton' };
+    }
+    if (slide.id === 'hero-9' && slide.badgeTitle === 'Heather Grey 360 GSM') {
+      return { ...slide, badgeTitle: 'Heather Grey 360 GSM Pure Cotton' };
+    }
+    return slide;
+  });
 }
 
 function stripUndefined<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
@@ -777,10 +843,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (savedBanners && Array.isArray(savedBanners) && savedBanners.length > 0) {
-        setSectionBanners(savedBanners);
+        setSectionBanners(migrateLegacyBanners(savedBanners));
       }
       if (savedHero && Array.isArray(savedHero) && savedHero.length > 0) {
-        setHeroSlides(savedHero);
+        setHeroSlides(migrateLegacyHeroSlides(savedHero));
       }
       if (Array.isArray(savedTrending)) {
         const normalized = normalizeTrendingIds(savedTrending);
@@ -866,9 +932,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setSectionBanners(DEFAULT_SECTION_BANNERS);
         } else {
           cloudHasDocs.current.banners = true;
-          const list = snap.docs
-            .map((d) => d.data() as SectionBannerConfig)
-            .sort((a, b) => (a.orderIndex ?? 999) - (b.orderIndex ?? 999));
+          const list = migrateLegacyBanners(
+            snap.docs
+              .map((d) => d.data() as SectionBannerConfig)
+              .sort((a, b) => (a.orderIndex ?? 999) - (b.orderIndex ?? 999))
+          );
           setSectionBanners(list);
           void dbSet(DB_KEYS.sectionBanners, list);
         }
@@ -881,9 +949,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setHeroSlides(DEFAULT_HERO_SLIDES);
         } else {
           cloudHasDocs.current.heroSlides = true;
-          const list = snap.docs
-            .map((d) => d.data() as HeroSlideConfig)
-            .sort((a, b) => (a.orderIndex ?? 999) - (b.orderIndex ?? 999));
+          const list = migrateLegacyHeroSlides(
+            snap.docs
+              .map((d) => d.data() as HeroSlideConfig)
+              .sort((a, b) => (a.orderIndex ?? 999) - (b.orderIndex ?? 999))
+          );
           setHeroSlides(list);
           void dbSet(DB_KEYS.heroSlides, list);
         }

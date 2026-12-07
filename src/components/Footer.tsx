@@ -63,6 +63,9 @@ export default function Footer() {
             <p className="font-mono text-dark/55 text-[11px] mt-2.5">
               Help: <a href="mailto:skauns.help@gmail.com" className="underline hover:text-black font-bold">skauns.help@gmail.com</a>
             </p>
+            <p className="font-mono text-dark/55 text-[11px] mt-1">
+              Helpline: <a href="tel:+918595775883" className="underline hover:text-black font-bold">+91 85957 75883</a>
+            </p>
           </div>
 
           {/* Link columns */}
@@ -149,28 +152,10 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Payment Gateways & Compliance Trust Bar */}
-        <div className="py-5 sm:py-6 border-t border-black/[0.06] flex flex-col md:flex-row justify-between items-center gap-3.5 text-xs font-manrope text-center md:text-left">
-          <div className="flex items-center justify-center gap-2 text-dark/55 text-[11px] font-light tracking-[0.14em]">
-            <span>Encrypted 256-Bit SSL Checkout · PCI-DSS Level 1 Compliant</span>
-          </div>
-          <div className="flex flex-wrap justify-center items-center gap-3 text-[10px] font-manrope font-normal text-dark/55 uppercase tracking-[0.2em]">
-            <span>UPI</span>
-            <span aria-hidden="true">·</span>
-            <span>RuPay</span>
-            <span aria-hidden="true">·</span>
-            <span>Visa</span>
-            <span aria-hidden="true">·</span>
-            <span>Mastercard</span>
-            <span aria-hidden="true">·</span>
-            <span>NetBanking</span>
-          </div>
-        </div>
-
         {/* Bottom bar */}
         <div className="pt-5 border-t border-black/[0.06] flex flex-col sm:flex-row justify-between items-center gap-3.5 text-center sm:text-left">
           <p className="font-manrope font-light text-dark/45 text-[10px] tracking-[0.16em]">
-            © 2026 SKAUNS Apparel (Kartikane Parihar) · Faridabad, Haryana, India.
+            © 2026 SKAUNS Apparel (Prop. Sushma) · Faridabad, Haryana, India.
           </p>
           <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-5 font-manrope text-[10px] text-dark/50 uppercase tracking-[0.2em]">
             <Link to="/privacy" className="hover:text-black transition-colors duration-300">Privacy</Link>

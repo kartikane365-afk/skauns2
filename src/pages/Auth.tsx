@@ -263,7 +263,7 @@ export default function Auth() {
               ⚡ Registration Required Before Payment
             </p>
             <p className="text-dark/70 text-[11px]">
-              Create a SKAUNS account or sign in to generate your verified order code and unlock UPI/COD payment checkout.
+              Create a SKAUNS account or sign in to generate your verified order code and unlock 100% Cash on Delivery checkout.
             </p>
           </div>
         )}
@@ -355,7 +355,7 @@ export default function Auth() {
                   type="tel"
                   required
                   maxLength={10}
-                  placeholder="9871044291"
+                  placeholder="9876543210"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="w-full bg-[#fafafa] border border-black/20 px-3.5 py-2.5 text-xs focus:outline-none focus:border-black"

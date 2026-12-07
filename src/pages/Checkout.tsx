@@ -93,8 +93,8 @@ export default function Checkout() {
   const balancePayableOnDelivery = paymentMode === 'cod' ? Math.max(0, grandTotal - COD_ADVANCE_FEE) : 0;
 
   // Merchant UPI Configuration
-  const MERCHANT_UPI_ID = 'kartikane@fam';
-  const MERCHANT_NAME = 'kartikane';
+  const MERCHANT_UPI_ID = '8595775883@kotakbank';
+  const MERCHANT_NAME = 'Sushma (SKAUNS Apparel)';
   const [orderRef] = useState(() => `Order${Math.floor(100000 + Math.random() * 900000)}`);
   const upiPayload = `upi://pay?pa=${MERCHANT_UPI_ID}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${amountToPayNow.toFixed(2)}&cu=INR&tn=${encodeURIComponent(orderRef)}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=8&data=${encodeURIComponent(upiPayload)}`;
@@ -374,7 +374,7 @@ export default function Checkout() {
             {/* Actions */}
             <div className="space-y-3 font-mono text-xs">
               <a
-                href={`https://wa.me/919871044291?text=${waText}`}
+                href={`https://wa.me/918595775883?text=${waText}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full bg-[#25D366] text-white py-4 font-bold uppercase tracking-[0.2em] hover:bg-[#1fa952] transition-colors shadow-md flex items-center justify-center gap-2 text-center"
@@ -525,7 +525,7 @@ export default function Checkout() {
                     type="tel"
                     required
                     maxLength={10}
-                    placeholder="9871044291"
+                    placeholder="9876543210"
                     value={authPhone}
                     onChange={(e) => setAuthPhone(e.target.value)}
                     className="w-full bg-[#fafafa] border border-black/20 px-3.5 py-2.5 text-xs focus:outline-none focus:border-black"
@@ -604,7 +604,7 @@ export default function Checkout() {
           
           <div className="bg-black text-white px-3.5 sm:px-4 py-2 font-mono text-[11px] sm:text-xs uppercase tracking-wider flex items-center gap-2 self-start md:self-auto shadow-sm">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            <span className="font-bold">✦ 100% Free Air Delivery On All Orders</span>
+            <span className="font-bold">✦ 100% Free Delivery On All Orders (8–14 Days)</span>
           </div>
         </div>
 
@@ -650,7 +650,7 @@ export default function Checkout() {
                       type="tel"
                       required
                       maxLength={10}
-                      placeholder="9871044291"
+                      placeholder="9876543210"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full bg-white border border-black/15 px-3 py-2.5 text-xs focus:outline-none focus:border-black font-mono"

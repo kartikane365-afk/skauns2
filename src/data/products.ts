@@ -264,7 +264,7 @@ export const products: Product[] = [
     description: 'Long-sleeve constructed from 240 GSM cotton blend knit waffle fabric. Features an expansive front illustration of a kneeling marble angel holding a sacred crucifix beneath needlepoint cathedral spires. Slouch drop-shoulder drape with ribbed cuffs.',
     tag: 'Hardware Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -283,7 +283,7 @@ export const products: Product[] = [
     description: 'Constructed from 240 GSM cotton blend knit waffle fabric in raw bone ecru. Front bears the signature razor SKAUNS metallic embroidery, with the full reverse featuring nocturnal bat wings enveloping an ancient sacred gothic cross and theological script.',
     tag: 'Thermal Series',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -302,7 +302,7 @@ export const products: Product[] = [
     description: '240 GSM cotton blend knit waffle fabric with dramatic back artwork: blood-red ornamental cross enveloped by celestial silver feathers, demonic serpent tails, and medieval hymn annotations. Extended slouch sleeves with reinforced cuffing.',
     tag: 'New Release',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -321,7 +321,7 @@ export const products: Product[] = [
     description: 'Architectural 240 GSM cotton blend knit waffle longsleeve featuring detailed cyber-thorns extending down both full sleeves. Front artwork portrays a hooded gothic sorcerer archangel crowned with spiked halos and script text. Finished in an off-white raw bone finish.',
     tag: 'Sleeve Detail',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -340,7 +340,7 @@ export const products: Product[] = [
     description: 'Tactile 240 GSM cotton blend knit waffle full sleeve silhouette. Back displays an intricate cyber-sigil winged spinal column graphic with biomechanical horns, wings, and manuscript text. Minimal front chest typography.',
     tag: 'Cyber Sigil',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -357,7 +357,7 @@ export const products: Product[] = [
     description: 'Raw bone 240 GSM cotton blend knit waffle top featuring a medieval hooded Grim Reaper holding an etched death scythe framed by barbed thorns and gothic arches across the reverse. Relaxed slouch cut engineered for layering.',
     tag: 'Drop Exclusive',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -376,7 +376,7 @@ export const products: Product[] = [
     description: 'Deep pitch black 240 GSM cotton blend knit waffle longsleeve. Chest commands attention with an aggressive winged crucifix sword forged from cyber-thorns and gothic barbed iron line-work. Structured boxy silhouette.',
     tag: 'Hardware Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -394,7 +394,7 @@ export const products: Product[] = [
     description: 'Raw bone 240 GSM cotton blend knit waffle longsleeve. Back artwork presents a full-length armored gothic dark paladin knight with ornate spire crests and gothic cathedral towers behind. Heavyweight tactile weave.',
     tag: 'Syndicate Armor',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -414,7 +414,7 @@ export const products: Product[] = [
     description: 'Pitch black 240 GSM cotton blend knit waffle top. Front chest features an expansive ceremonial winged sword encircled by sacred script and razor thorns. Clean reverse, elongated sleeves with custom cuff ribbing.',
     tag: 'Bestseller',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -433,7 +433,7 @@ export const products: Product[] = [
     description: 'Off-white raw bone 240 GSM cotton blend knit waffle fabric. Back features an intricate composite of an ancient stone gothic crucifix, flying ravens, baroque keys, and cathedral manuscript scripture. Front branded with bold SKAUNS cyber lettering.',
     tag: 'Thermal Series',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -453,7 +453,7 @@ export const products: Product[] = [
     description: 'Raw bone 240 GSM cotton blend knit waffle top with an asymmetrical front composition: bleeding thorns forming a sacred heart sigil entwined with existential manuscript annotations. Drop shoulders with relaxed wide silhouette.',
     tag: 'New Release',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -472,7 +472,7 @@ export const products: Product[] = [
     description: 'Constructed from 240 GSM cotton blend knit waffle fabric in raw bone. Front portrays a stunning split half-face portrait of a classical stone seraph statue merging seamlessly into gothic cathedral architecture and dripping ink thorns.',
     tag: 'Masterpiece',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -490,7 +490,7 @@ export const products: Product[] = [
     description: 'Tactile 240 GSM cotton blend knit waffle full sleeve in pitch black. Features twin snarling white tigers locked in celestial yin-yang symmetry across the front chest, framed by gothic script and intricate thorn filigree along the sleeves.',
     tag: 'New Release',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -509,7 +509,7 @@ export const products: Product[] = [
     description: '240 GSM cotton blend knit waffle long-sleeve. Commands attention with a biomechanical skeletal ribcage and blood-crimson cyber-thorns extending down both full sleeves into serpent scales. Heavyweight slouch drape with reinforced cuffs.',
     tag: 'Drop 02',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Crimson',
   },
   {
@@ -529,7 +529,7 @@ export const products: Product[] = [
     description: 'Constructed from 240 GSM cotton blend knit waffle fabric. Front features the fractured cursive manuscript directive: "i was never meant to fit the shape they drew / the cracks became a language of their own". Relaxed oversized silhouette with raw architectural attitude.',
     tag: 'Syndicate Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -548,7 +548,7 @@ export const products: Product[] = [
     description: 'Constructed from pitch black 240 GSM cotton blend knit waffle fabric. Features an ornate Gothic winged-skull crucifix filigree print across the front chest paired with cascading silver cybersigilism graphics down both sleeves. Relaxed drop-shoulder drape.',
     tag: 'New Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Silver Chrome',
   },
   {
@@ -567,7 +567,7 @@ export const products: Product[] = [
     description: '240 GSM heavyweight cotton blend knit waffle finished in a vertical charcoal-and-ash acid tie-dye streak wash. Front chest features the stark white SK razor monogram crest. Boxy drop-shoulder silhouette with wide slouch sleeves.',
     tag: 'New Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Acid Streak Charcoal',
   },
   {
@@ -586,7 +586,7 @@ export const products: Product[] = [
     description: '240 GSM heavyweight cotton blend knit waffle dyed in a deep midnight-navy to faded slate-indigo ombré gradient. Front chest carries the metallic ice-blue fading SK monogram emblem. Structured boxy cut with relaxed sleeves.',
     tag: 'New Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Midnight Indigo Ombré',
   },
   {
@@ -605,7 +605,7 @@ export const products: Product[] = [
     description: 'Pitch black 240 GSM cotton blend heavyweight knit waffle featuring an expansive white-chrome cybersigilism skeletal ribcage and central spinal thorn print across the front torso. Boxy drop-shoulder architecture.',
     tag: 'New Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Chrome White',
   },
   {
@@ -624,7 +624,7 @@ export const products: Product[] = [
     description: 'Heavyweight 240 GSM pitch black knit waffle finished with an ice-silver SK crest on the chest, dual Gothic stained-glass cathedral arch prints down both sleeves, and a dramatic reverse cathedral spire, thorn crucifix, and Factoria script centerpiece.',
     tag: 'Syndicate Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Ice Chrome',
   },
   {
@@ -643,7 +643,7 @@ export const products: Product[] = [
     description: 'Minimalist pitch black 240 GSM cotton blend knit waffle anchored by the crisp stark-white SK razor monogram on the center chest. Clean solid back, structured boxy drape, and elongated drop-shoulder sleeves.',
     tag: 'Core Essential',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Stark White',
   },
   {
@@ -662,7 +662,7 @@ export const products: Product[] = [
     description: 'Heavyweight 240 GSM pitch black knit waffle finished with the crisp white SK crest on the chest, spiderweb-thorn graphics cascading down both sleeves, and an expansive skeletal winged wraith centerpiece across the back.',
     tag: 'Syndicate Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Bone White',
   },
   {
@@ -681,7 +681,7 @@ export const products: Product[] = [
     description: 'Heavyweight 240 GSM pitch black cotton blend knit waffle anchored by an oversized distressed bone-white spider centerpiece across the chest and jagged arachnid-leg graphics wrapping both drop-shoulder sleeves, finished with a clean solid black back.',
     tag: 'Syndicate Drop',
     category: 'Waffles',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Bone White',
   },
 
@@ -705,7 +705,7 @@ export const products: Product[] = [
     description: 'Heavyweight pure cotton 360 GSM fleece armor. Front showcases the SKAUNS razor metal typography, while the reverse reveals a dramatic blood-red gothic cross framed by celestial wings and cathedral typography.',
     tag: 'Fleece Armor',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -725,7 +725,7 @@ export const products: Product[] = [
     description: 'Constructed from pitch black pure cotton 360 GSM heavyweight fleece. Deep double-layered hood with kangaroo pocket. Front commands attention with intricate thorny crucifix artwork, while the reverse exhibits a razor cyber-sigilism spinal column.',
     tag: 'Drop 03',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -745,7 +745,7 @@ export const products: Product[] = [
     description: 'Pitch black pure cotton 360 GSM boxy fleece hoodie featuring blood-drenched crimson gothic metal typography across the chest. The reverse portrays a biomechanical thorny spine bathed in deep crimson lacquer inks.',
     tag: 'Syndicate Exclusive',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -767,7 +767,7 @@ export const products: Product[] = [
     description: 'Architectural oversized hoodie crafted from pure cotton 360 GSM dense fleece. Front features the crisp white SKAUNS metallic insignia. Back showcases needlepoint gothic cathedral windows, ornate arches, and liturgical manuscript calligraphy.',
     tag: 'Masterpiece',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -786,7 +786,7 @@ export const products: Product[] = [
     description: 'Heavyweight pure cotton 360 GSM black fleece armor. Chest features the iconic razor sharp SK metal crest insignia in crisp white, while the back commands attention with an expansive cyber-sigilism web structure and thorny gothic tendrils. Deep double-layered hood and relaxed streetwear box fit.',
     tag: 'New Release',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Jet Black / White',
   },
   {
@@ -805,7 +805,7 @@ export const products: Product[] = [
     description: 'Pure cotton 360 GSM heavyweight fleece in obsidian black. Front commands with a metallic copper-bronze SK razor metal crest. The reverse unveils a breathtaking Renaissance gothic masterpiece: twin winged gargoyle seraphs tethered to an anatomical human heart in metallic terracotta inks.',
     tag: 'Syndicate Exclusive',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Obsidian Black / Copper',
   },
   {
@@ -822,7 +822,7 @@ export const products: Product[] = [
     description: 'Constructed from pitch black pure cotton 360 GSM heavyweight fleece. Showcases a cyber-sigilism spinal ouroboros ribcage graphic on the reverse bathed in subtle crimson luminescent undertones and encrypted typography.',
     tag: 'New Drop',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -839,7 +839,7 @@ export const products: Product[] = [
     description: 'Pure cotton 360 GSM heavyweight fleece armor in pitch black. Back commands attention with an intricate neo-tribal chitin exoskeleton graphic featuring razor-sharp silver cyber filigree and symmetrical spinal tendrils.',
     tag: 'Cyber Armor',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -856,7 +856,7 @@ export const products: Product[] = [
     description: 'Pitch black pure cotton 360 GSM heavyweight hoodie. The reverse features an aggressive white and ice-blue cyber arachnid sigil with sprawling tribal razor legs and barbed tendrils. Structured double-layered hood.',
     tag: 'New Release',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Ice Blue',
   },
   {
@@ -873,7 +873,7 @@ export const products: Product[] = [
     description: 'Crafted from 360 GSM pure cotton heavyweight fleece in pitch black. The back showcases a monochrome cyberpunk portrait merged with explosive crimson thorn sigils and visceral blood-red razor markings.',
     tag: 'Syndicate Drop',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Crimson',
   },
   {
@@ -890,7 +890,7 @@ export const products: Product[] = [
     description: 'Heavyweight pure cotton 360 GSM black fleece silhouette. The reverse exhibits an ornate gothic illustration of a hooded mourning angel with grand feathered wings crowned by a spiked celestial halo and tangled briar thorns.',
     tag: 'Vault Edition',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black',
   },
   {
@@ -907,7 +907,7 @@ export const products: Product[] = [
     description: 'Unbleached raw bone off-white 360 GSM pure cotton heavyweight fleece. Back displays an elaborate ensemble of gothic razor crucifixes, ceremonial daggers, and faded medieval manuscript poetry.',
     tag: 'Bone Series',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Off-White',
   },
   {
@@ -924,7 +924,7 @@ export const products: Product[] = [
     description: 'Raw bone 360 GSM pure cotton heavyweight fleece hoodie. The back features a blood-crimson thorned talisman wing structure flanked by cursive gothic manuscript annotations and archaic scripture.',
     tag: 'Limited Run',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Raw Bone / Crimson',
   },
   {
@@ -941,7 +941,7 @@ export const products: Product[] = [
     description: 'Pure cotton 360 GSM dense fleece in pitch black. Features a snarling crimson hellhound with barbed-wire fence panels, chaotic cyber-punk scratch typography, and visceral gothic graffiti.',
     tag: 'Hardware Drop',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Blood Red',
   },
   {
@@ -958,7 +958,7 @@ export const products: Product[] = [
     description: 'Pitch black 360 GSM pure cotton fleece armor. Commands the reverse with an acid mint and distressed sage green slam metal logo surrounded by dripping corrosive textures and splatter mist.',
     tag: 'Drop Exclusive',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Acid Mint',
   },
   {
@@ -975,7 +975,7 @@ export const products: Product[] = [
     description: 'Constructed from pitch black pure cotton 360 GSM heavyweight fleece. Reverse commands with an ominous white-haired hooded anime sorcerer reaper encircled by blood-crimson razor thorns and archaic manuscript calligraphy. Finished with the red razor SK insignia across the chest.',
     tag: 'Syndicate Exclusive',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Crimson',
   },
   {
@@ -994,12 +994,12 @@ export const products: Product[] = [
     description: 'Pitch black 360 GSM pure cotton heavyweight fleece hoodie built with a structured double-layered hood, kangaroo pocket, and ribbed cuffs. Front displays a steel-blue SK razor crest, while the back unleashes a metallic silver and cobalt-blue cybersigil winged seraph centerpiece.',
     tag: 'New Release',
     category: 'Hoodies',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Pitch Black / Cobalt Chrome',
   },
 
   // ═════════════════════════════════════════════════════════
-  // 4. DISTRESSED BOXY HOODIE
+  // 4. DISTRESSED BOXY HOODIE (350 GSM COTTON TERRY)
   // ═════════════════════════════════════════════════════════
   {
     id: 'distressed-fallen-seraph-cross-hoodie',
@@ -1014,10 +1014,10 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image_-_2026-12-04T235258.772_3476f72d.png',
       '/assets/aistudio/Gemini_Generated_Image_-_2026-12-04T235303.894_13eca769.png',
     ],
-    description: 'Heavyweight 360 GSM acid-washed charcoal distressed boxy hoodie with raw cropped fraying hem and hand-placed micro-distressing. Features the silver SK crest on the chest and a dramatic haloed fallen seraph crucifix enveloped by razor cyber-thorns across the reverse.',
+    description: 'Heavyweight 350 GSM cotton terry acid-washed charcoal distressed boxy hoodie with raw cropped fraying hem and hand-placed micro-distressing. Features the silver SK crest on the chest and a dramatic haloed fallen seraph crucifix enveloped by razor cyber-thorns across the reverse.',
     tag: 'Distressed Drop',
     category: 'Distressed Boxy Hoodie',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Acid Washed Charcoal',
   },
   {
@@ -1033,10 +1033,10 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__65__7ffb3ed0.png',
       '/assets/aistudio/Gemini_Generated_Image__66__34467a1c.png',
     ],
-    description: 'Acid-washed charcoal 360 GSM heavyweight distressed boxy silhouette with raw fringed hem, subtle slash distressing, and double-layered drop hood. Back commands attention with a gothic mourning seraph framed by briar thorns and spiked celestial halo, paired with silver thorn sleeve graphics and front SK insignia.',
+    description: 'Acid-washed charcoal 350 GSM heavyweight cotton terry distressed boxy silhouette with raw fringed hem, subtle slash distressing, and double-layered drop hood. Back commands attention with a gothic mourning seraph framed by briar thorns and spiked celestial halo, paired with silver thorn sleeve graphics and front SK insignia.',
     tag: 'Syndicate Special',
     category: 'Distressed Boxy Hoodie',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Acid Charcoal / Bone White',
   },
   {
@@ -1052,10 +1052,10 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__59__5836a1b2.png',
       '/assets/aistudio/Gemini_Generated_Image__60__2f242fba.png',
     ],
-    description: 'Heavyweight 360 GSM acid-washed charcoal distressed boxy hoodie cut with a raw cropped frayed hem and hand-placed micro-slashes. Anchored by a crisp white SK chest crest, symmetrical cyber-thorn sleeve hits, and a hooded shadow wraith emerging from white smoke framed by razor thorns on the reverse.',
+    description: 'Heavyweight 350 GSM cotton terry acid-washed charcoal distressed boxy hoodie cut with a raw cropped frayed hem and hand-placed micro-slashes. Anchored by a crisp white SK chest crest, symmetrical cyber-thorn sleeve hits, and a hooded shadow wraith emerging from white smoke framed by razor thorns on the reverse.',
     tag: 'Distressed Drop',
     category: 'Distressed Boxy Hoodie',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Acid Washed Charcoal / White',
   },
   {
@@ -1071,15 +1071,15 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__41__f5eec750.png',
       '/assets/aistudio/Gemini_Generated_Image__42__2a1698ed.png',
     ],
-    description: 'Acid-washed charcoal 360 GSM distressed boxy hoodie featuring a raw cropped hem, micro-slash detailing, white SK chest monogram, and ornate Gothic cross sleeve prints. The back reveals calligraphic Faith & Sons script arching over a detailed skull, roses, and ceremonial dagger motif.',
+    description: 'Acid-washed charcoal 350 GSM cotton terry distressed boxy hoodie featuring a raw cropped hem, micro-slash detailing, white SK chest monogram, and ornate Gothic cross sleeve prints. The back reveals calligraphic Faith & Sons script arching over a detailed skull, roses, and ceremonial dagger motif.',
     tag: 'Vault Distressed',
     category: 'Distressed Boxy Hoodie',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Acid Washed Charcoal / Silver',
   },
 
   // ═════════════════════════════════════════════════════════
-  // 5. JOGGERS (HEAVYWEIGHT 360 GSM WIDE-LEG FLEECE)
+  // 5. JOGGERS (PURE COTTON 360 GSM HEAVYWEIGHT WIDE-LEG)
   // ═════════════════════════════════════════════════════════
   {
     id: 'jogger-sk-crest-heather-grey',
@@ -1092,10 +1092,10 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__30__97defb26.png',
       '/assets/aistudio/Gemini_Generated_Image__27__c0ba1f50.png',
     ],
-    description: 'Architectural 360 GSM heather grey heavyweight fleece wide-leg joggers engineered with an elasticated drawstring waistband, deep side pockets, and a full stacked straight hem. Detailed with the crisp stark-white SK razor monogram on the upper left thigh.',
+    description: 'Architectural 360 GSM pure cotton heather grey heavyweight wide-leg joggers engineered with an elasticated drawstring waistband, deep side pockets, and a full stacked straight hem. Detailed with the crisp stark-white SK razor monogram on the upper left thigh.',
     tag: 'Core Drop',
     category: 'Joggers',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Heather Grey / Stark White',
   },
   {
@@ -1108,10 +1108,10 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__15__331934f4.png',
       '/assets/aistudio/Gemini_Generated_Image__16__66ed91f9.png',
     ],
-    description: 'Heavyweight 360 GSM heather grey fleece wide-leg sweatpants cut for a relaxed puddle-hem drape over chunky footwear. Commands attention with an intricate pitch-black gothic cybersigil winged dragon sweeping down the right leg.',
+    description: 'Heavyweight 360 GSM pure cotton heather grey wide-leg sweatpants cut for a relaxed puddle-hem drape over chunky footwear. Commands attention with an intricate pitch-black gothic cybersigil winged dragon sweeping down the right leg.',
     tag: 'New Release',
     category: 'Joggers',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Heather Grey / Pitch Black',
   },
   {
@@ -1124,7 +1124,7 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__25__6f30554b.png',
       '/assets/aistudio/Gemini_Generated_Image__26__a7d7f98a.png',
     ],
-    description: 'Pitch black 360 GSM heavyweight fleece wide-leg joggers with multi-channel elastic waistband, metal-tipped drawcord, and structured straight-stack hem. Finished with a liquid-chrome 4-point star cluster and calligraphic Crashout script running down the left leg.',
+    description: 'Pitch black 360 GSM pure cotton heavyweight wide-leg joggers with multi-channel elastic waistband, metal-tipped drawcord, and structured straight-stack hem. Finished with a liquid-chrome 4-point star cluster and calligraphic Crashout script running down the left leg.',
     tag: 'Syndicate Drop',
     category: 'Joggers',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
@@ -1141,7 +1141,7 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__19__0f6e3c03.png',
       '/assets/aistudio/Gemini_Generated_Image__20__4a6e3832.png',
     ],
-    description: 'Heavyweight 360 GSM pitch black fleece wide-leg joggers built for an architectural straight-stack silhouette. Features symmetrical stark-white Gothic cathedral spire and razor cybersigil graphics towering up both lower legs.',
+    description: 'Heavyweight 360 GSM pure cotton pitch black wide-leg joggers built for an architectural straight-stack silhouette. Features symmetrical stark-white Gothic cathedral spire and razor cybersigil graphics towering up both lower legs.',
     tag: 'Masterpiece',
     category: 'Joggers',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
@@ -1157,10 +1157,10 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__22__a4c28d11.png',
       '/assets/aistudio/Gemini_Generated_Image__23__506229ce.png',
     ],
-    description: '360 GSM heather grey cotton fleece wide-leg joggers engineered with a heavy multi-stitched waistband and deep drape. Anchored by an ink-black thorny Gothic cross wrapped in barbed cybersigil vines running down the right leg.',
+    description: '360 GSM pure cotton heather grey heavyweight wide-leg joggers engineered with a heavy multi-stitched waistband and deep drape. Anchored by an ink-black thorny Gothic cross wrapped in barbed cybersigil vines running down the right leg.',
     tag: 'New Release',
     category: 'Joggers',
-    sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    sizes: ['S', 'M', 'L', 'XL'],
     color: 'Heather Grey / Pitch Black',
   },
   {
@@ -1173,7 +1173,7 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__12__e977e103.png',
       '/assets/aistudio/Gemini_Generated_Image__13__5206d57f.png',
     ],
-    description: 'Pitch black 360 GSM heavyweight fleece wide-leg joggers cut for an oversized puddle-hem stance. Features an aggressive stark-white razor cybersigil fang motif slashing across the lower right leg.',
+    description: 'Pitch black 360 GSM pure cotton heavyweight wide-leg joggers cut for an oversized puddle-hem stance. Features an aggressive stark-white razor cybersigil fang motif slashing across the lower right leg.',
     tag: 'Cyber Armor',
     category: 'Joggers',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
@@ -1190,7 +1190,7 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__9__9377f053.png',
       '/assets/aistudio/Gemini_Generated_Image__10__93282921.png',
     ],
-    description: 'Heavyweight 360 GSM pitch black fleece wide-leg joggers pairing vertical bone-ivory Japanese poetic calligraphy down the right leg with sprawling pale-gold razor cybersigil thorns cascading down the left leg.',
+    description: 'Heavyweight 360 GSM pure cotton pitch black wide-leg joggers pairing vertical bone-ivory Japanese poetic calligraphy down the right leg with sprawling pale-gold razor cybersigil thorns cascading down the left leg.',
     tag: 'Syndicate Exclusive',
     category: 'Joggers',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
@@ -1207,7 +1207,7 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__5__dbf25481.png',
       '/assets/aistudio/Gemini_Generated_Image__6__9f0fd9ab.png',
     ],
-    description: '360 GSM pitch black heavyweight wide-leg joggers showcasing an ornate silver-white baroque filigree Gothic cross down the right leg, balanced on the left leg by tonal scrollwork, calligraphic Blackness script, and a distressed heraldic cross.',
+    description: '360 GSM pure cotton pitch black heavyweight wide-leg joggers showcasing an ornate silver-white baroque filigree Gothic cross down the right leg, balanced on the left leg by tonal scrollwork, calligraphic Blackness script, and a distressed heraldic cross.',
     tag: 'Vault Edition',
     category: 'Joggers',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
@@ -1223,7 +1223,7 @@ export const products: Product[] = [
       '/assets/aistudio/Gemini_Generated_Image__1__767e5fec.png',
       '/assets/aistudio/Gemini_Generated_Image__2__bb318885.png',
     ],
-    description: 'Pitch black 360 GSM heavyweight fleece wide-leg joggers finished with a dramatic monochrome Renaissance illustration down the right leg: a classical cathedral dome, winged mourning seraph, baroque acanthus flourishes, and History is Now script.',
+    description: 'Pitch black 360 GSM pure cotton heavyweight wide-leg joggers finished with a dramatic monochrome Renaissance illustration down the right leg: a classical cathedral dome, winged mourning seraph, baroque acanthus flourishes, and History is Now script.',
     tag: 'Archive Drop',
     category: 'Joggers',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],

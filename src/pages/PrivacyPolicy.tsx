@@ -31,7 +31,7 @@ export default function PrivacyPolicy() {
             Privacy Policy
           </h1>
           <div className="flex flex-wrap items-center gap-4 sm:gap-8 font-mono text-xs text-dark/50">
-            <span>Entity: <strong>SKAUNS APPAREL (Kartikane Parihar)</strong></span>
+            <span>Entity: <strong>SKAUNS APPAREL (Prop. Sushma)</strong></span>
             <span>✦</span>
             <span>Operating Hub: <strong>Faridabad, Haryana</strong></span>
             <span>✦</span>
@@ -62,7 +62,7 @@ export default function PrivacyPolicy() {
             </h2>
             <div className="space-y-3">
               <p>
-                This Privacy Policy outlines the practices and principles of <strong>SKAUNS APPAREL</strong> (&ldquo;SKAUNS&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;) regarding the collection, handling, storage, transfer, and protection of personal data collected through our digital platform (skauns.com).
+                This Privacy Policy outlines the practices and principles of <strong>SKAUNS APPAREL</strong> (Proprietor: <strong>Sushma</strong>; &ldquo;SKAUNS&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;) regarding the collection, handling, storage, transfer, and protection of personal data collected through our digital platform (skauns.com).
               </p>
               <p>
                 This policy is formulated in strict compliance with the <strong>Information Technology Act, 2000</strong>, the <strong>Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011</strong>, and aligns with the provisions of the <strong>Digital Personal Data Protection (DPDP) Act, 2023</strong> of the Republic of India.
@@ -227,11 +227,11 @@ export default function PrivacyPolicy() {
                 For grievances regarding data handling or privacy practices, you may escalate directly to our designated Grievance Officer:
               </p>
               <div className="bg-[#f5f5f3] border border-black/15 p-5 space-y-1.5 text-xs text-dark/80">
-                <p><strong>Grievance Redressal Officer:</strong> Kartikane Parihar</p>
-                <p><strong>Entity:</strong> SKAUNS APPAREL (Prop. Kartikane Parihar)</p>
+                <p><strong>Grievance Redressal Officer:</strong> Sushma</p>
+                <p><strong>Entity:</strong> SKAUNS APPAREL (Proprietor: Sushma)</p>
                 <p><strong>Operating Hub & Address:</strong> Faridabad, Haryana, Republic of India</p>
                 <p><strong>Official Help & Grievance Email:</strong> <a href="mailto:skauns.help@gmail.com" className="text-black underline font-bold">skauns.help@gmail.com</a></p>
-                <p><strong>Phone:</strong> +91 98710 44291</p>
+                <p><strong>Phone:</strong> <a href="tel:+918595775883" className="text-black underline font-bold">+91 85957 75883</a></p>
                 <p><strong>Official Instagram:</strong> <a href="https://www.instagram.com/skauns.25" target="_blank" rel="noopener noreferrer" className="text-black underline font-bold">@skauns.25</a></p>
                 <p><strong>Acknowledgment Time:</strong> Within 48 hours of transmission</p>
                 <p><strong>Resolution SLA:</strong> Within thirty (30) business days</p>

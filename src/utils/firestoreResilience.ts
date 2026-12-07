@@ -86,6 +86,26 @@ export function isBrowserOnline(nav: { onLine?: boolean } | undefined = typeof n
 }
 
 /**
+ * Determines whether a product supports XXL sizing:
+ * Only Boxy Tees (`Tees`) and Black Joggers (`Joggers` with a black base colorway)
+ * carry S–XXL; all other silhouettes (Waffles, Hoodies, Distressed Boxy Hoodies,
+ * and non-black Joggers) are S–XL.
+ */
+export function supportsXxlSize(
+  product: Pick<Product, 'category' | 'color' | 'id' | 'name'>
+): boolean {
+  if (product.category === 'Tees') return true;
+  if (product.category === 'Joggers') {
+    const primaryColor = (product.color || '').split('/')[0].toLowerCase().trim();
+    if (primaryColor.includes('grey') || primaryColor.includes('gray')) {
+      return false;
+    }
+    return primaryColor.includes('black');
+  }
+  return false;
+}
+
+/**
  * Upgrades stale pre-update default prices stored in IndexedDB or Cloud Firestore
  * (`Distressed Boxy Hoodie`: 1499 -> 1999, `Joggers`: 1399 -> 1499) while preserving
  * any other custom prices edited in Admin.
@@ -98,6 +118,59 @@ export function migrateLegacyCategoryPrice<T extends Product>(product: T): T {
     return { ...product, price: 1499 };
   }
   return product;
+}
+
+/**
+ * Normalizes cached/cloud product specs (prices, S-XL size caps, 350 GSM cotton terry
+ * on Distressed Boxy Hoodies, and 360 GSM pure cotton on Joggers).
+ */
+export function migrateLegacyCatalogSpecs<T extends Product>(product: T): T {
+  let next = migrateLegacyCategoryPrice(product);
+
+  // Enforce S-XL on everything except Boxy Tees and Black Joggers
+  if (!supportsXxlSize(next) && Array.isArray(next.sizes) && next.sizes.includes('XXL')) {
+    const filteredSizes = next.sizes.filter((s) => s !== 'XXL');
+    next = {
+      ...next,
+      sizes: filteredSizes.length > 0 ? filteredSizes : ['S', 'M', 'L', 'XL'],
+    };
+  }
+
+  // Upgrade stale Distressed Boxy Hoodie 360 GSM copy to 350 GSM cotton terry
+  if (next.category === 'Distressed Boxy Hoodie' && typeof next.description === 'string') {
+    let desc = next.description;
+    if (desc.includes('360 GSM')) {
+      desc = desc.replace(/360 GSM/g, '350 GSM');
+    }
+    if (!/cotton terry/i.test(desc)) {
+      desc = desc.replace(/350 GSM/i, '350 GSM cotton terry');
+    }
+    if (desc !== next.description) {
+      next = { ...next, description: desc };
+    }
+  }
+
+  // Upgrade stale Joggers fleece wording to 360 GSM pure cotton
+  if (next.category === 'Joggers' && typeof next.description === 'string') {
+    let desc = next.description;
+    if (/fleece/i.test(desc)) {
+      desc = desc
+        .replace(/360 GSM heather grey heavyweight fleece/gi, '360 GSM pure cotton heather grey heavyweight')
+        .replace(/360 GSM heather grey fleece/gi, '360 GSM pure cotton heather grey')
+        .replace(/360 GSM heather grey cotton fleece/gi, '360 GSM pure cotton heather grey heavyweight')
+        .replace(/360 GSM heavyweight fleece/gi, '360 GSM pure cotton heavyweight')
+        .replace(/360 GSM pitch black fleece/gi, '360 GSM pure cotton pitch black')
+        .replace(/cotton fleece/gi, 'pure cotton')
+        .replace(/\bfleece\b/gi, 'pure cotton');
+    } else if (desc.includes('360 GSM pitch black heavyweight') && !/pure cotton/i.test(desc)) {
+      desc = desc.replace('360 GSM pitch black heavyweight', '360 GSM pure cotton pitch black heavyweight');
+    }
+    if (desc !== next.description) {
+      next = { ...next, description: desc };
+    }
+  }
+
+  return next;
 }
 
 /**
@@ -129,7 +202,7 @@ export function mergeCloudProducts(
   const merged = new Map<string, Product>();
   for (const prod of defaultProducts) {
     if (!deletedIds.has(prod.id)) {
-      merged.set(prod.id, migrateLegacyCategoryPrice(prod));
+      merged.set(prod.id, migrateLegacyCatalogSpecs(prod));
     }
   }
 
@@ -137,7 +210,7 @@ export function mergeCloudProducts(
     if (!deletedIds.has(cloudItem.id)) {
       const existing = merged.get(cloudItem.id);
       const combined = existing ? { ...existing, ...cloudItem } : cloudItem;
-      merged.set(cloudItem.id, migrateLegacyCategoryPrice(combined));
+      merged.set(cloudItem.id, migrateLegacyCatalogSpecs(combined));
     }
   }
 

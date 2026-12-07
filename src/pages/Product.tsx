@@ -45,6 +45,13 @@ export default function Product() {
     );
   }
 
+  const availableSizes = product.sizes && product.sizes.length > 0 ? product.sizes : ['S', 'M', 'L', 'XL'];
+  const activeSize = availableSizes.includes(selectedSize)
+    ? selectedSize
+    : availableSizes.includes('L')
+      ? 'L'
+      : availableSizes[0];
+
   const galleryImages = product.images && product.images.length > 0 ? product.images : [product.image];
   const currentImage = galleryImages[activeImgIndex] || product.image;
   const related = products
@@ -61,7 +68,7 @@ export default function Product() {
   };
 
   const handleClaim = () => {
-    addToCart(product, selectedSize, qty);
+    addToCart(product, activeSize, qty);
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
@@ -87,7 +94,7 @@ export default function Product() {
   };
 
   return (
-    <div className="bg-white text-dark min-h-screen w-full pt-18 sm:pt-24 pb-28 sm:pb-20">
+    <div className="bg-white text-dark min-h-screen w-full pt-26 sm:pt-32 pb-28 sm:pb-20">
       {/* Compact Breadcrumb */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-8 mb-3 sm:mb-5">
         <div className="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-wider text-dark/45 uppercase">
@@ -225,11 +232,11 @@ export default function Product() {
                 <span className="w-5 sm:w-6 h-[1px] bg-black/25 shrink-0" />
                 <p className="font-manrope text-[10px] tracking-[0.26em] sm:tracking-[0.32em] uppercase text-dark/50">
                   {product.category === 'Hoodies'
-                    ? '360 GSM Heavyweight Hoodie'
+                    ? '360 GSM Pure Cotton Hoodie'
                     : product.category === 'Distressed Boxy Hoodie'
-                      ? 'Heavyweight Distressed Boxy Hoodie'
+                      ? '350 GSM Distressed Boxy Hoodie'
                       : product.category === 'Joggers'
-                        ? '360 GSM Wide-Leg Jogger'
+                        ? '360 GSM Pure Cotton Jogger'
                         : product.category === 'Waffles'
                           ? '240 GSM Knit Waffle'
                           : '240 GSM Boxy Tee'} · SS26
@@ -288,12 +295,12 @@ export default function Product() {
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {product.sizes.map((size) => (
+                {availableSizes.map((size) => (
                   <button
                     key={size}
                     onClick={() => setSelectedSize(size)}
                     className={`min-w-[48px] py-2.5 text-xs font-mono font-bold uppercase border transition-all duration-200 cursor-pointer ${
-                      selectedSize === size
+                      activeSize === size
                         ? 'bg-black text-white border-black shadow-sm'
                         : 'border-black/15 text-dark hover:border-black bg-white'
                     }`}
@@ -307,7 +314,7 @@ export default function Product() {
             {/* Scarcity indicator */}
             <div className="mb-4 flex items-center gap-2 bg-[#fcfcfb] border border-black/10 px-3 py-2 font-manrope text-[10px] tracking-[0.14em]">
               <span className="text-dark/70 uppercase">
-                Limited Batch · Only <strong className="text-black font-semibold">4 units</strong> remaining in Size {selectedSize}
+                Limited Batch · Only <strong className="text-black font-semibold">4 units</strong> remaining in Size {activeSize}
               </span>
             </div>
 
@@ -352,13 +359,13 @@ export default function Product() {
             {/* Guarantees */}
             <div className="mt-4 border-t border-black/[0.08] pt-4 space-y-2 font-mono text-[11px] text-dark/50">
               {[
-                'Pan-India express air dispatch with vacuum-sealed security packaging',
+                'Free Pan-India delivery (8–14 days) with vacuum-sealed security packaging',
                 product.category === 'Hoodies'
                   ? 'Custom 360 GSM pure cotton heavyweight fleece construction'
                   : product.category === 'Distressed Boxy Hoodie'
-                    ? 'Custom heavyweight distressed boxy cotton construction'
+                    ? 'Custom 350 GSM heavyweight cotton terry distressed boxy construction'
                     : product.category === 'Joggers'
-                      ? 'Custom 360 GSM heavyweight wide-leg cotton fleece construction'
+                      ? 'Custom 360 GSM pure cotton heavyweight wide-leg construction'
                       : product.category === 'Waffles'
                         ? 'Custom 240 GSM cotton blend knit waffle fabric with elongated slouch sleeves'
                         : 'Custom 240 GSM heavy combed cotton boxy construction',
@@ -436,7 +443,7 @@ export default function Product() {
             {formatPrice(product.price * qty)}
           </p>
           <p className="font-mono text-[10px] uppercase tracking-wider text-dark/55 truncate">
-            Size {selectedSize} · Qty {qty}
+            Size {activeSize} · Qty {qty}
           </p>
         </div>
         <button
@@ -493,10 +500,12 @@ export default function Product() {
                     { size: 'L', chest: '48"', length: '30"', shoulder: '24"' },
                     { size: 'XL', chest: '50"', length: '31"', shoulder: '25"' },
                     { size: 'XXL', chest: '52"', length: '32"', shoulder: '26"' },
-                  ].map((row) => (
+                  ]
+                    .filter((row) => availableSizes.includes(row.size))
+                    .map((row) => (
                     <tr
                       key={row.size}
-                      className={selectedSize === row.size ? 'bg-black text-white font-bold' : 'hover:bg-black/5'}
+                      className={activeSize === row.size ? 'bg-black text-white font-bold' : 'hover:bg-black/5'}
                     >
                       <td className="py-2.5 px-3 font-bold">{row.size}</td>
                       <td className="py-2.5 px-3">{row.chest}</td>

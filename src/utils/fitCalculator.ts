@@ -50,14 +50,12 @@ export const MEASUREMENT_MATRIX: Record<GarmentCategory, DimensionRow[]> = {
     { size: 'M', chestCm: 55, lengthCm: 73, shoulderCm: 52, sleeveCm: 65, chestIn: 21.7, lengthIn: 28.7, shoulderIn: 20.5, sleeveIn: 25.6 },
     { size: 'L', chestCm: 58, lengthCm: 75, shoulderCm: 54, sleeveCm: 67, chestIn: 22.8, lengthIn: 29.5, shoulderIn: 21.3, sleeveIn: 26.4 },
     { size: 'XL', chestCm: 61, lengthCm: 77, shoulderCm: 56, sleeveCm: 69, chestIn: 24.0, lengthIn: 30.3, shoulderIn: 22.0, sleeveIn: 27.2 },
-    { size: 'XXL', chestCm: 64, lengthCm: 79, shoulderCm: 58, sleeveCm: 71, chestIn: 25.2, lengthIn: 31.1, shoulderIn: 22.8, sleeveIn: 28.0 },
   ],
   hoodies: [
     { size: 'S', chestCm: 60, lengthCm: 69, shoulderCm: 58, sleeveCm: 62, chestIn: 23.6, lengthIn: 27.2, shoulderIn: 22.8, sleeveIn: 24.4 },
     { size: 'M', chestCm: 63, lengthCm: 71, shoulderCm: 60, sleeveCm: 64, chestIn: 24.8, lengthIn: 28.0, shoulderIn: 23.6, sleeveIn: 25.2 },
     { size: 'L', chestCm: 66, lengthCm: 73, shoulderCm: 62, sleeveCm: 66, chestIn: 26.0, lengthIn: 28.7, shoulderIn: 24.4, sleeveIn: 26.0 },
     { size: 'XL', chestCm: 69, lengthCm: 75, shoulderCm: 64, sleeveCm: 68, chestIn: 27.2, lengthIn: 29.5, shoulderIn: 25.2, sleeveIn: 26.8 },
-    { size: 'XXL', chestCm: 72, lengthCm: 77, shoulderCm: 66, sleeveCm: 70, chestIn: 28.3, lengthIn: 30.3, shoulderIn: 26.0, sleeveIn: 27.6 },
   ],
 };
 
@@ -119,10 +117,12 @@ export function calculateFitRecommendation(params: {
   heightCm: number;
   weightKg: number;
   drape: DrapePreference;
+  category?: GarmentCategory;
 }): FitRecommendation {
-  const { heightCm, weightKg, drape } = params;
+  const { heightCm, weightKg, drape, category = 'tees' } = params;
   const { feet, inches } = convertCmToFeetInches(heightCm);
   const weightLbs = convertKgToLbs(weightKg);
+  const maxIndex = category === 'tees' ? SIZE_ORDER.length - 1 : SIZE_ORDER.length - 2; // XL for waffles/hoodies, XXL for boxy tees
 
   let baseScore = 2; // 0=S, 1=M, 2=L, 3=XL, 4=XXL
 
@@ -147,9 +147,11 @@ export function calculateFitRecommendation(params: {
 
   let finalScore = baseScore;
   if (drape === 'oversized') {
-    finalScore = Math.min(SIZE_ORDER.length - 1, baseScore + 1);
+    finalScore = Math.min(maxIndex, baseScore + 1);
   } else if (drape === 'fitted') {
-    finalScore = Math.max(0, baseScore - 1);
+    finalScore = Math.max(0, Math.min(maxIndex, baseScore - 1));
+  } else {
+    finalScore = Math.min(maxIndex, baseScore);
   }
 
   const size = SIZE_ORDER[finalScore];

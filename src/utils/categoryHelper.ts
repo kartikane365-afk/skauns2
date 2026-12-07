@@ -49,7 +49,7 @@ export const HOME_CATEGORY_CIRCLES: HomeCategoryItem[] = [
   {
     id: 'Distressed Boxy Hoodie',
     label: 'Distressed Boxy Hoodie',
-    spec: 'Distressed Cut',
+    spec: '350 GSM Distressed',
     to: '/collection?category=Distressed%20Boxy%20Hoodie',
     image: '/assets/aistudio/image_3a4e32e0.png',
     alt: 'Distressed boxy heavyweight hoodie technical illustration',
@@ -58,7 +58,7 @@ export const HOME_CATEGORY_CIRCLES: HomeCategoryItem[] = [
   {
     id: 'Hoodies',
     label: 'Hoodie',
-    spec: '360 GSM Fleece',
+    spec: '360 GSM Pure Cotton',
     to: '/collection?category=Hoodies',
     image: '/assets/aistudio/image_bb78421a.png',
     alt: 'Heavyweight pullover hoodie technical illustration',
@@ -68,7 +68,7 @@ export const HOME_CATEGORY_CIRCLES: HomeCategoryItem[] = [
   {
     id: 'Joggers',
     label: 'Jogger',
-    spec: '360 GSM Wide-Leg',
+    spec: '360 GSM Pure Cotton',
     to: '/collection?category=Joggers',
     image: '/assets/aistudio/image_de2420f5.png',
     alt: 'Heavyweight drawstring jogger pants technical illustration',

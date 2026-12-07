@@ -34,7 +34,7 @@ export default function ShippingPolicy() {
             <span>✦</span>
             <span>Hub: <strong>Faridabad, Haryana</strong></span>
             <span>✦</span>
-            <span>Entity: <strong>SKAUNS APPAREL (Kartikane Parihar)</strong></span>
+            <span>Entity: <strong>SKAUNS APPAREL (Prop. Sushma)</strong></span>
           </div>
         </div>
 
@@ -43,18 +43,18 @@ export default function ShippingPolicy() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
             <div className="border-b sm:border-b-0 sm:border-r border-black/10 pb-4 sm:pb-0 sm:pr-4">
               <p className="text-[10px] uppercase tracking-widest text-dark/40 mb-1">// DISPATCH WINDOW</p>
-              <h3 className="font-syne font-black text-xl text-dark mb-1">24–48 Hours</h3>
-              <p className="text-xs text-dark/60">Quality checked, vacuum packed, and handed to national air couriers.</p>
+              <h3 className="font-syne font-black text-xl text-dark mb-1">2–4 Business Days</h3>
+              <p className="text-xs text-dark/60">Quality checked, vacuum packed, and handed to national couriers.</p>
             </div>
             <div className="border-b sm:border-b-0 sm:border-r border-black/10 pb-4 sm:pb-0 sm:pr-4">
-              <p className="text-[10px] uppercase tracking-widest text-dark/40 mb-1">// TRANSIT HORIZON</p>
-              <h3 className="font-syne font-black text-xl text-dark mb-1">2–7 Business Days</h3>
-              <p className="text-xs text-dark/60">Metros 2–4 days; Tier-2 & regional destinations 4–7 business days.</p>
+              <p className="text-[10px] uppercase tracking-widest text-dark/40 mb-1">// ESTIMATED DELIVERY</p>
+              <h3 className="font-syne font-black text-xl text-dark mb-1">8–14 Days</h3>
+              <p className="text-xs text-dark/60">Standard Pan-India doorstep delivery within 8–14 days from order confirmation.</p>
             </div>
             <div>
               <p className="text-[10px] uppercase tracking-widest text-dark/40 mb-1">// ZERO FREIGHT TARIFF</p>
               <h3 className="font-syne font-black text-xl text-dark mb-1">100% Free Shipping</h3>
-              <p className="text-xs text-dark/60">Complimentary priority air express delivery on every order nationwide.</p>
+              <p className="text-xs text-dark/60">Complimentary insured Pan-India delivery on every order nationwide.</p>
             </div>
           </div>
         </div>
@@ -72,10 +72,10 @@ export default function ShippingPolicy() {
             </h2>
             <div className="space-y-3">
               <p>
-                <strong>SKAUNS APPAREL</strong> provides insured domestic logistics across all 28 States and 8 Union Territories of the Republic of India, covering over 19,000+ postal PIN codes through enterprise air express courier partnerships.
+                <strong>SKAUNS APPAREL</strong> (Proprietor: <strong>Sushma</strong>) provides insured domestic logistics across all 28 States and 8 Union Territories of the Republic of India, covering over 19,000+ postal PIN codes through enterprise air express courier partnerships.
               </p>
               <p>
-                We do not currently offer automated international checkout; overseas orders require manual coordination with our core operations desk at <a href="mailto:skauns.help@gmail.com" className="underline font-bold text-black">skauns.help@gmail.com</a>.
+                We do not currently offer automated international checkout; overseas orders require manual coordination with our core operations desk at <a href="mailto:skauns.help@gmail.com" className="underline font-bold text-black">skauns.help@gmail.com</a> or <a href="tel:+918595775883" className="underline font-bold text-black">+91 85957 75883</a>.
               </p>
             </div>
           </section>
@@ -94,14 +94,14 @@ export default function ShippingPolicy() {
               </p>
               <ul className="list-disc pl-5 space-y-2 text-dark/70">
                 <li>
-                  <strong>Processing Cycle:</strong> Orders are processed and packaged within <strong>24 to 48 business hours</strong> following payment verification. Orders placed on Saturdays after 2:00 PM IST, Sundays, or statutory public holidays are processed on the subsequent business day.
+                  <strong>Processing Cycle:</strong> Orders are processed, quality-checked, and packaged within <strong>2 to 4 business days</strong> following payment verification. Orders placed on Saturdays after 2:00 PM IST, Sundays, or statutory public holidays are processed on the subsequent business day.
                 </li>
                 <li>
-                  <strong>Estimated In-Transit Horizon:</strong>
+                  <strong>Estimated Delivery Timeline (8–14 Days Pan-India):</strong>
                   <ul className="list-none pl-4 pt-1 space-y-1 text-dark/80">
-                    <li>✦ <strong>Tier 1 Metros</strong> (Delhi-NCR, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad): <strong>2 to 4 business days</strong>.</li>
-                    <li>✦ <strong>Tier 2 & Tier 3 Cities:</strong> <strong>4 to 6 business days</strong>.</li>
-                    <li>✦ <strong>North-Eastern States, J&K, & Remote Islands:</strong> <strong>6 to 9 business days</strong>.</li>
+                    <li>✦ <strong>Tier 1 Metros</strong> (Delhi-NCR, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad): <strong>8 to 10 days</strong>.</li>
+                    <li>✦ <strong>Tier 2 &amp; Tier 3 Cities:</strong> <strong>10 to 12 days</strong>.</li>
+                    <li>✦ <strong>North-Eastern States, J&amp;K, &amp; Remote Islands:</strong> <strong>12 to 14 days</strong>.</li>
                   </ul>
                 </li>
               </ul>
@@ -126,31 +126,31 @@ export default function ShippingPolicy() {
                     <tr>
                       <th className="p-3">Payment Method</th>
                       <th className="p-3">Freight Tariff</th>
-                      <th className="p-3">Advance Terms</th>
+                      <th className="p-3">Payment Terms</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-black/10">
                     <tr>
-                      <td className="p-3 font-bold text-dark">Prepaid (Direct UPI)</td>
+                      <td className="p-3 font-bold text-dark">Cash on Delivery (100% COD)</td>
                       <td className="p-3 font-bold text-emerald-700 uppercase">100% FREE</td>
-                      <td className="p-3 text-dark/70">Full payment settled upfront via UPI</td>
+                      <td className="p-3 text-dark/70">₹0 advance required — pay full order value in cash to the courier upon doorstep delivery</td>
                     </tr>
                     <tr>
-                      <td className="p-3 font-bold text-dark">Cash on Delivery (COD)</td>
+                      <td className="p-3 font-bold text-dark">Online Payment (Razorpay)</td>
                       <td className="p-3 font-bold text-emerald-700 uppercase">100% FREE</td>
-                      <td className="p-3 text-dark/70">₹99 Non-Refundable Advance Verification Fee paid upfront via UPI (deducted from balance payable at delivery)</td>
+                      <td className="p-3 text-dark/70">Secure prepaid checkout via RBI-authorized payment gateway (when enabled at checkout)</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
 
               <div className="bg-[#fafafa] border border-black/15 p-4 text-xs space-y-2">
-                <p className="font-bold text-black">// COD Advance Verification Protocol:</p>
+                <p className="font-bold text-black">// 100% Cash on Delivery (COD) Protocol:</p>
                 <p>
-                  To eliminate bogus/fraudulent orders and verify authentic delivery coordinates, Cash on Delivery (COD) orders require a <strong>mandatory ₹99 non-refundable advance commitment fee</strong> payable upfront via UPI before order dispatch.
+                  All orders placed via Cash on Delivery require <strong>₹0 advance payment</strong>. You pay the exact invoice amount directly to our authorized courier partner at the time of delivery.
                 </p>
                 <p>
-                  <strong>How the ₹99 is adjusted:</strong> The ₹99 advance fee is strictly deducted from your actual invoice value. For example, if your order total is ₹1,099 for a boxy tee, you pay ₹99 via UPI during checkout, and pay only the remaining balance of ₹1,000 in cash to the courier rider upon delivery.
+                  Please ensure your mobile number and street address are accurate so our courier partner can confirm delivery smoothly within our standard <strong>8–14 day</strong> delivery window.
                 </p>
               </div>
             </div>
@@ -253,7 +253,7 @@ export default function ShippingPolicy() {
             </h2>
             <div className="space-y-3">
               <p>
-                SKAUNS APPAREL shall not be held liable for failure or delay in logistics delivery caused by events beyond our reasonable control, including natural disasters, cyclones, floods, strikes, curfews, civil unrest, regional lockdowns, or national supply-chain blockades. In such scenarios, dispatch updates will be broadcast via email.
+                SKAUNS APPAREL (Proprietor: Sushma) shall not be held liable for failure or delay in logistics delivery caused by events beyond our reasonable control, including natural disasters, cyclones, floods, strikes, curfews, civil unrest, regional lockdowns, or national supply-chain blockades. In such scenarios, dispatch updates will be broadcast via email. For shipping queries, contact <a href="mailto:skauns.help@gmail.com" className="underline font-bold text-black">skauns.help@gmail.com</a> or <a href="tel:+918595775883" className="underline font-bold text-black">+91 85957 75883</a>.
               </p>
             </div>
           </section>

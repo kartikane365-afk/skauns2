@@ -34,7 +34,7 @@ export default function RefundPolicy() {
             <span>✦</span>
             <span>Hub: <strong>Faridabad, Haryana</strong></span>
             <span>✦</span>
-            <span>Entity: <strong>SKAUNS APPAREL (Kartikane Parihar)</strong></span>
+            <span>Entity: <strong>SKAUNS APPAREL (Prop. Sushma)</strong></span>
           </div>
         </div>
 
@@ -45,10 +45,10 @@ export default function RefundPolicy() {
             Strict Limited Archive Drop Directive
           </div>
           <h2 className="font-syne font-black text-xl sm:text-2xl uppercase tracking-tight mb-3">
-            All Sales Are Strictly Final
+            Limited Drop Final-Sale &amp; Verified Defect Protection
           </h2>
           <p className="text-white/70 text-xs sm:text-[13px] leading-relaxed mb-4">
-            Due to the small-batch, limited-run collector nature of SKAUNS garments (Heavyweight 240 GSM Boxy Tees, 240 GSM Cotton Blend Knit Waffles, and Pure Cotton 360 GSM Hoodies), <strong>we do not accept returns, exchanges, or cancellations under standard consumer preference or remorse</strong>.
+            Due to the small-batch, limited-run collector nature of SKAUNS garments (240 GSM Boxy Tees, 240 GSM Cotton Blend Knit Waffles, 350 GSM Distressed Boxy Hoodies, and 360 GSM Pure Cotton Hoodies &amp; Wide-Leg Joggers), <strong>we do not accept returns, exchanges, or cancellations for change of mind or sizing errors</strong>. Verified damaged, defective, or incorrect items are eligible for free replacement or full refund to the original payment method within 5–7 business days.
           </p>
           <div className="text-[11px] text-white/50 border-t border-white/10 pt-3 flex flex-wrap gap-x-6 gap-y-1">
             <span>✦ Zero Returns For Sizing Errors</span>
@@ -112,10 +112,13 @@ export default function RefundPolicy() {
                   Orders cannot be cancelled, diverted, or modified once confirmed. Please review your bag thoroughly prior to clicking &ldquo;Proceed to Allocation&rdquo;.
                 </p>
                 <p className="text-[11px] text-dark/60">
-                  <strong>Emergency Window (Pre-Fulfillment Only):</strong> In exceptional circumstances, a cancellation request transmitted within strictly <strong>sixty (60) minutes</strong> of checkout may be evaluated, provided warehouse packing has not commenced. Approved emergency cancellations are subject to a mandatory <strong>5% non-refundable gateway processing charge</strong> (levied by acquiring banks), with the net balance refunded as a non-expiring SKAUNS Syndicate Store Credit.
+                  <strong>Pre-Dispatch Cancellation Window:</strong> A cancellation request submitted within <strong>sixty (60) minutes</strong> of placing an order (prior to warehouse dispatch) will be reviewed and approved if unshipped. Approved pre-dispatch cancellations are refunded back to the original payment source within <strong>5–7 business days</strong>.
                 </p>
                 <p className="text-[11px] text-dark/70 border-t border-black/10 pt-2 font-bold">
-                  <strong>Non-Refundable COD Advance Verification Fee:</strong> The ₹99 advance fee paid upfront via UPI for Cash on Delivery orders covers carrier allocation manifests and address verification. This fee is strictly non-refundable under all customer-initiated cancellations or delivery rejections.
+                  <strong>Failed / Duplicate Payments:</strong> If an amount is debited due to a network or banking timeout without order confirmation, the full amount is automatically reconciled and refunded to the originating bank/UPI/card account within <strong>5–7 banking business days</strong>.
+                </p>
+                <p className="text-[11px] text-dark/70 border-t border-black/10 pt-2">
+                  <strong>Cash on Delivery (COD) Orders:</strong> Cash on Delivery orders require ₹0 upfront payment. Approved pre-dispatch cancellations of COD orders incur zero charge.
                 </p>
               </div>
             </div>
@@ -179,10 +182,10 @@ export default function RefundPolicy() {
                   <strong>Physical Inspection:</strong> Upon arrival at our atelier, the garment undergoes laboratory inspection. If the defect is verified as genuine manufacturing/transit damage, we will immediately dispatch a pristine replacement of the identical silhouette and size.
                 </li>
                 <li>
-                  <strong>Archive Exhaustion / Sold-Out Pieces:</strong> If the silhouette is permanently exhausted and cannot be replaced due to limited batch depletion, a <strong>non-expiring SKAUNS Store Credit Voucher</strong> equivalent to 100% of the purchased item value will be issued to your registered email address.
+                  <strong>Archive Exhaustion / Refund to Original Source:</strong> If a verified defective, damaged, or incorrectly dispatched silhouette cannot be replaced due to stock exhaustion—or if a refund is approved following physical inspection—a <strong>100% refund will be credited back to your original payment method (UPI / Card / NetBanking) within 5–7 business days</strong> (or issued as instant SKAUNS Store Credit if preferred).
                 </li>
                 <li>
-                  <strong>No Cash/Bank Reversals:</strong> As an ultra-exclusive streetwear atelier, monetary cash or bank account refunds are strictly not offered under any circumstances.
+                  <strong>Refund Processing Timeline:</strong> Once a refund is approved by our quality inspection team, it is initiated within 48 hours and reflects in the customer&apos;s original bank account, UPI handle, or card statement within <strong>5–7 business days</strong>, subject to issuing bank settlement timelines.
                 </li>
               </ul>
             </div>
@@ -215,8 +218,11 @@ export default function RefundPolicy() {
               6. How to File an Official Defect Claim
             </h2>
             <div className="bg-[#f5f5f3] border border-black/15 p-5 space-y-2 text-xs">
-              <p>To initiate a verified transit or defect inspection, transmit an email to:</p>
-              <p className="text-base font-bold text-black font-mono">skauns.help@gmail.com</p>
+              <p>To initiate a verified transit, cancellation, or defect claim, contact our Support &amp; Grievance Desk:</p>
+              <p className="text-base font-bold text-black font-mono">
+                <a href="mailto:skauns.help@gmail.com" className="underline">skauns.help@gmail.com</a> · <a href="tel:+918595775883" className="underline">+91 85957 75883</a>
+              </p>
+              <p className="text-dark/70 text-[11px]">Proprietor &amp; Grievance Officer: <strong>Sushma</strong> (SKAUNS APPAREL, Faridabad, Haryana, India)</p>
               <p className="text-dark/60">Include the following required information in your subject and body:</p>
               <ul className="list-disc pl-5 text-dark/70 space-y-1">
                 <li>Subject: <strong>CLAIM: [Your Order ID: SKN-XXXXXX] - Defect Report</strong></li>
@@ -225,7 +231,7 @@ export default function RefundPolicy() {
                 <li>High-resolution close-up photographs of the AWB courier label and defective area</li>
               </ul>
               <p className="text-[11px] text-dark/50 pt-2 border-t border-black/10">
-                Turnaround SLA: All legitimate claims are acknowledged within 24 hours of transmission.
+                Turnaround SLA: All legitimate claims are acknowledged within 24–48 hours. Approved refunds are credited to the original payment source within 5–7 business days.
               </p>
             </div>
           </section>

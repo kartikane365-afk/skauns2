@@ -89,7 +89,7 @@ export default function Cart() {
                 <div className="flex flex-wrap justify-between items-center gap-2 text-xs font-mono uppercase tracking-wider mb-2">
                   <span className="font-bold text-dark flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
-                    ✦ Complimentary Priority Air Delivery Unlocked
+                    ✦ Complimentary Free Pan-India Delivery Unlocked (8–14 Days)
                   </span>
                   <span className="text-emerald-700 font-bold shrink-0">₹0 FREE</span>
                 </div>
